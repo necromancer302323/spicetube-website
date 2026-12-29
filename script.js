@@ -44,7 +44,7 @@ const songs=[
 {n:'Glasshouse',b:'Iva Moss',g:['#2f8f86','#3f7a4c'],w:['Rain keeps time above the leaves','I was only passing through','Green light falling on my sleeves','Everything in here is new']}];
 const groups={
 Playback:[['Phone Sync','Play, pause and skip from your phone'],['Equalizer','Six bands and presets'],['Playback Speed','From 0.5x to 2x'],['Loopy Loop','Repeat one part of a song'],['Shuffle+','A true random shuffle'],['Sleep Timer','Stop after a time or a song'],['Never Pause','Answers “Are you still listening?”'],['Audio Quality','Shows the bitrate you’re getting']],
-Playlists:[['Spotify Import','Bring a playlist over from a link'],['Save to Several Playlists','Add a song to many at once'],['Playlist Folders','Tidy the playlists in your sidebar'],['Playlist Sort and Filter','Search and sort inside a playlist']],
+Playlists:[['Spotify Import','Built in: bring a playlist over from a link'],['Save to Several Playlists','Add a song to many at once'],['Playlist Folders','Tidy the playlists in your sidebar'],['Playlist Sort and Filter','Search and sort inside a playlist']],
 'Lyrics and now playing':[['Synced Lyrics','Follows the song line by line'],['Full App Display','A full-window view with large artwork'],['Mini Player','A small window on top of other apps']],
 Skipping:[['Auto Skip Explicit','Skips songs marked explicit'],['Auto Skip Video','Plays only official audio'],['Skip Non-Music Parts','Jumps over talking and long intros'],['Trashbin','Never hear a song or artist again']],
 'Everyday tools':[['Quick Search','Cmd+K, type, Enter'],['Keyboard Shortcuts','Press ? to see them all'],['Bookmark','Save a page or a moment in a song'],['Copy Song Link','A clean link, no tracking'],['Listening Stats','Top songs and artists, kept on your computer'],['Song Notifications','Shows each new song while you’re in another app']],
@@ -112,6 +112,7 @@ $$('[data-copy]').forEach(b=>b.onclick=async()=>{const el=$('#'+b.dataset.copy);
 /* only the installer for this computer; phones, Linux and pages without JavaScript see both */
 const ua=navigator.userAgent,os=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'':/Windows/.test(ua)?'win':/Macintosh/.test(ua)?'mac':'';
 if(os)$$('[data-os]').forEach(e=>e.hidden=e.dataset.os!==os);
+if(os==='mac'){$('#get').href='#install';$('#get').textContent='Install Spicetube'}
 /* the newest version number; without an answer the line stays hidden */
 fetch('https://api.github.com/repos/necromancer302323/spicetube/releases/latest').then(r=>r.ok?r.json():0).then(r=>{if(/^v[\d.]+$/.test(r?.tag_name)){$('#ver').textContent=`The latest version is ${r.tag_name.slice(1)}. `;$('#ver').hidden=false}}).catch(()=>{});
 $('#get').addEventListener('click',()=>$('#install').scrollIntoView());
