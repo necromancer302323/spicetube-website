@@ -33,14 +33,14 @@
 
 <nav><div>
 <a class="logo" href="#top"><svg aria-hidden="true"><use href="#fl"/></svg>Spicetube</a>
-<a href="#themes">Themes</a><a href="#addons">Add-ons</a><a href="#make">Make your own</a><a class="btn" href="#install">Install</a>
+<a href="#themes">Themes</a><a href="#addons">Add-ons</a><a href="#make">Make your own</a><a href="#phone">Phone</a><a class="btn" href="#install">Download</a>
 </div></nav>
 
 <main>
 <section id="top" data-g="song">
 <div class="head"><h1>Make YouTube Music look and work your way</h1>
 <div><p>Spicetube adds a marketplace to YouTube Music. Change the whole look, switch on synced lyrics or an equalizer, or add something you made yourself.</p>
-<div class="cta"><a class="btn go" href="#install">How to install</a><a class="btn" href="#themes">See the themes</a></div></div></div>
+<div class="cta"><a class="btn go" id="get" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download Spicetube</a><a class="btn" href="#install">How to install</a></div></div></div>
 <div id="hero"></div>
 <div class="try" id="try"><p>Switch some on:</p></div>
 <p style="margin-top:12px"><small>A working mock-up. The songs, artists and covers are made up.</small></p>
@@ -53,7 +53,7 @@
 <section class="wrap" data-g="accent" style="padding-bottom:clamp(64px,9vw,120px)"><h3 style="margin-top:28px">23 colour schemes built in</h3><div class="sw" id="sw"></div>
 <p class="lead">The Community tab has close to 200 more colour themes, loaded from GitHub.</p></section>
 
-<section id="addons" data-g="teal"><div class="in"><h2>33 add-ons, each with its own switch</h2><p class="lead">Install the ones you want from the Marketplace inside YouTube Music. Turn one off, reload, and the app is back to how it was.</p></div>
+<section id="addons" data-g="teal"><div class="in"><h2>34 add-ons, each with its own switch</h2><p class="lead">Install the ones you want from the Marketplace inside YouTube Music. Turn one off, reload, and the app is back to how it was.</p></div>
 <div class="feat">
 <article class="in"><div class="pic ly2" aria-hidden="true"><b>Lights come on along the bay</b><b>Leave the radio on low</b><b>We were halfway home by then</b></div><h3>Synced Lyrics</h3><p>The line being sung is highlighted. Click any line to jump to it.</p></article>
 <article class="in"><div class="pic"><div class="mv" aria-hidden="true"><div class="plc from"><b>Spotify</b><ul><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c2"/></svg></span><span>Paper Lanterns</span></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c1"/></svg></span><span>Night Bus Home</span></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c0"/></svg></span><span>Low Tide Radio</span></li></ul></div><svg class="ar" viewBox="0 0 34 20"><path d="M2 10h28M22 2l8 8-8 8"/></svg><div class="plc to"><b>YouTube Music</b><ul><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c2"/></svg></span><span>Paper Lanterns</span><svg class="ok" viewBox="0 0 24 24"><path d="M5 13l4.500 4.500L19 7"/></svg></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c1"/></svg></span><span>Night Bus Home</span><svg class="ok" viewBox="0 0 24 24"><path d="M5 13l4.500 4.500L19 7"/></svg></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c0"/></svg></span><span>Low Tide Radio</span><svg class="ok" viewBox="0 0 24 24"><path d="M5 13l4.500 4.500L19 7"/></svg></li></ul></div></div></div><h3>Spotify Import</h3><p>Paste a playlist link, check the matches, and create the same playlist in YouTube Music.</p></article>
@@ -75,17 +75,28 @@ new Spicetube.Playbar.Button("Skip 15s", "next", () =&gt; Spicetube.Player.skipF
 <div class="ways"><div><h3>Paste it</h3><p>Open Marketplace, then Add your own, and paste the code.</p></div><div><h3>Choose a file</h3><p>Add-ons are .js, style snippets are .css, colour themes are .ini.</p></div><div><h3>Use a link</h3><p>Add a file from GitHub. Spicetube checks it for updates once a day and waits for you to press Update.</p></div></div>
 </div></section>
 
-<section id="install" data-g="ember"><div class="in"><h2>Install it in five steps</h2><p class="lead">You need Chrome 138 or newer. It works in a normal tab and in the installed YouTube Music app.</p></div>
+<section id="install" data-g="ember"><div class="in"><h2>Install it in five steps</h2><p class="lead">You need Chrome 138 or newer on a computer. It works in a normal tab and in the installed YouTube Music app.</p>
+<div class="cta"><a class="btn go" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download Spicetube (.zip)</a></div></div>
 <ol class="steps">
-<li class="in"><h3>Open the extensions page</h3><p>Go to <code>chrome://extensions</code> in the Chrome profile you use for YouTube Music.</p></li>
-<li class="in"><h3>Turn on Developer mode</h3><p>The switch is at the top right of that page.</p></li>
-<li class="in"><h3>Load Spicetube</h3><p>Click Load unpacked and choose Spicetube’s <code>extension</code> folder.</p></li>
+<li class="in"><h3>Download and unzip</h3><p>Open the zip file. On Windows, right-click it and choose Extract All. Keep the Spicetube folder somewhere it can stay.</p></li>
+<li class="in"><h3>Turn on Developer mode</h3><p>In Chrome, go to <code>chrome://extensions</code>. The switch is at the top right.</p></li>
+<li class="in"><h3>Load Spicetube</h3><p>Click Load unpacked and choose the Spicetube folder.</p></li>
 <li class="in"><h3>Allow user scripts</h3><p>Click Details on Spicetube and turn on Allow User Scripts. Add-ons can’t run without it.</p></li>
-<li class="in"><h3>Reload YouTube Music</h3><p>Marketplace appears in the sidebar and under the flame icon.</p></li></ol>
+<li class="in"><h3>Reload YouTube Music</h3><p>Open Marketplace in the sidebar and press Install on anything you like.</p></li></ol>
 <div class="know"><p><b>Easy to undo</b>Remove Spicetube from the extensions page and YouTube Music is back to normal.</p><p><b>Back up your setup</b>Save your themes, add-ons and settings to one file, and restore them on another computer.</p><p><b>Only add code you trust</b>Add-ons can read and control your YouTube Music page while you’re signed in.</p></div>
 </section>
+
+<section id="phone" data-g="teal" style="padding-top:0"><div class="in"><h2>Control it from your phone</h2><p class="lead">Optional. Spicetube Connect is a small helper that lets YouTube Music on your iPhone or Android phone find this computer. Install Spicetube first.</p>
+<div class="cta"><a class="btn go" data-os="mac" href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.pkg">Download for Mac (.pkg)</a><a class="btn go" data-os="win" href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.exe">Download for Windows (.exe)</a></div></div>
+<ol class="steps">
+<li class="in" data-os="mac"><h3>Install it on a Mac</h3><p>Open the .pkg file. macOS will block it because it isn’t signed by Apple. Go to System Settings, Privacy &amp; Security, click Open Anyway, then follow the installer.</p></li>
+<li class="in" data-os="win"><h3>Install it on Windows</h3><p>Open the .exe file. If Windows warns you, click More info, then Run anyway. Allow network access if it asks. This version is new and hasn’t been tested on a real Windows PC yet.</p></li>
+<li class="in"><h3>Add Phone Sync</h3><p>In YouTube Music on your computer, open Marketplace and install Phone Sync.</p></li>
+<li class="in"><h3>Tap Cast on your phone</h3><p>On the same Wi-Fi, open the YouTube Music app, tap Cast and choose your computer. The music plays on the computer.</p></li></ol>
+<p class="lead">It starts by itself when you log in, and anyone on your Wi-Fi can cast to this computer while it runs. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How to fix problems or remove it</a></p>
+</section>
 </main>
-<footer><a class="logo" href="#top"><svg aria-hidden="true"><use href="#fl"/></svg>Spicetube</a><small>An independent project, not made or endorsed by YouTube, Google or Spotify. Community themes belong to their authors.</small></footer>
+<footer><a class="logo" href="#top"><svg aria-hidden="true"><use href="#fl"/></svg>Spicetube</a><small>An independent project, not made or endorsed by YouTube, Google or Spotify. Community themes belong to their authors. <a href="https://github.com/necromancer302323/spicetube">Code and README on GitHub</a></small></footer>
 <div class="worn" id="worn" role="status"><span></span><button>Reset</button></div>
 
 <script defer src="script.js"></script>

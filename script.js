@@ -43,7 +43,7 @@ const songs=[
 {n:'Cactus Season',b:'Dry County Club',g:['#d18a1f','#a8401f'],w:['Nothing grows here but the heat','And the two of us, I guess','Pour the water, take a seat','Call it better, call it rest']},
 {n:'Glasshouse',b:'Iva Moss',g:['#2f8f86','#3f7a4c'],w:['Rain keeps time above the leaves','I was only passing through','Green light falling on my sleeves','Everything in here is new']}];
 const groups={
-Playback:[['Equalizer','Six bands and presets'],['Playback Speed','From 0.5x to 2x'],['Loopy Loop','Repeat one part of a song'],['Shuffle+','A true random shuffle'],['Sleep Timer','Stop after a time or a song'],['Never Pause','Answers “Are you still listening?”'],['Audio Quality','Shows the bitrate you’re getting']],
+Playback:[['Phone Sync','Play, pause and skip from your phone'],['Equalizer','Six bands and presets'],['Playback Speed','From 0.5x to 2x'],['Loopy Loop','Repeat one part of a song'],['Shuffle+','A true random shuffle'],['Sleep Timer','Stop after a time or a song'],['Never Pause','Answers “Are you still listening?”'],['Audio Quality','Shows the bitrate you’re getting']],
 Playlists:[['Spotify Import','Bring a playlist over from a link'],['Save to Several Playlists','Add a song to many at once'],['Playlist Folders','Tidy the playlists in your sidebar'],['Playlist Sort and Filter','Search and sort inside a playlist']],
 'Lyrics and now playing':[['Synced Lyrics','Follows the song line by line'],['Full App Display','A full-window view with large artwork'],['Mini Player','A small window on top of other apps']],
 Skipping:[['Auto Skip Explicit','Skips songs marked explicit'],['Auto Skip Video','Plays only official audio'],['Skip Non-Music Parts','Jumps over talking and long intros'],['Trashbin','Never hear a song or artist again']],
@@ -108,6 +108,11 @@ S.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefaul
 $('#all').innerHTML=Object.entries(groups).map(([g,l])=>`<div class="in"><h3>${g}</h3><ul>${l.map(([n,d])=>`<li><b>${n}</b><span>${d}</span></li>`).join('')}</ul></div>`).join('');
 $('#run').onclick=()=>{line=0;song(cur+1);flash(songs[cur].n)};
 $$('[data-copy]').forEach(b=>b.onclick=async()=>{const el=$('#'+b.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(el);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)});
+
+/* only the installer for this computer; phones, Linux and pages without JavaScript see both */
+const ua=navigator.userAgent,os=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'':/Windows/.test(ua)?'win':/Macintosh/.test(ua)?'mac':'';
+if(os)$$('[data-os]').forEach(e=>e.hidden=e.dataset.os!==os);
+$('#get').addEventListener('click',()=>$('#install').scrollIntoView());
 
 wear(base);song(0);glow();if(!still)play(true);
 /* remember the chosen theme on this device */
