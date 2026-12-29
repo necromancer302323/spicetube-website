@@ -81,8 +81,18 @@ new Spicetube.Playbar.Button("Skip 15s", "next", () =&gt; Spicetube.Player.skipF
 <ol class="steps">
 <li class="in"><h3>Open Terminal</h3><p>Press Command and Space, type Terminal and press Return.</p></li>
 <li class="in"><h3>Paste the command</h3><p>Copy it above, paste it into Terminal and press Return.</p></li>
-<li class="in"><h3>Sign in once</h3><p>Sign in to Google in the window that opens, then click OK. Spicetube starts by itself.</p></li></ol>
+<li class="in"><h3>Sign in once</h3><p>Sign in to Google in the window that opens, then click OK. Spicetube starts by itself. If you’re ever signed out, quit Spicetube and open it again.</p></li></ol>
 <div class="know"><p><b>Opens as its own app</b>Look for Spicetube in Spotlight. It has its own window and settings, so your usual Chrome stays as it is.</p><p><b>Update it</b>Run the same command again. Your themes, add-ons and settings stay.</p><p><b>Remove it</b>Run <code>curl -fsSL https://spicetube-website.vercel.app/install.sh | bash -s uninstall</code></p></div>
+</div>
+<div class="in" data-os="win"><h2>Install it on Windows with one command</h2><p class="lead">The easy way: Spicetube and the phone helper together, with no Developer mode and no Chrome settings to change. You need Google Chrome 138 or newer.</p>
+<div class="pane code cmd"><header><h3>PowerShell</h3><button class="btn go" data-copy="win">Copy</button></header>
+<pre id="win" tabindex="0">irm https://spicetube-website.vercel.app/install.ps1 | iex</pre></div>
+<ol class="steps">
+<li class="in"><h3>Open PowerShell</h3><p>Open the Start menu, type PowerShell and press Enter.</p></li>
+<li class="in"><h3>Paste the command</h3><p>Copy it above, paste it into PowerShell and press Enter. If Windows Firewall asks, tick Private networks and click Allow.</p></li>
+<li class="in"><h3>Sign in once</h3><p>Sign in to Google in the window that opens, then click OK. Spicetube starts by itself. If you’re ever signed out, quit Spicetube and open it again.</p></li></ol>
+<div class="know"><p><b>Opens from the Start menu</b>Look for Spicetube. It has its own window and settings, so your usual Chrome stays as it is.</p><p><b>Update it</b>Run the same command again. Your themes, add-ons and settings stay.</p><p><b>Remove it</b>Open Settings, then Apps, find Spicetube and choose Uninstall.</p></div>
+<p class="lead" style="margin-top:28px">New on Windows, so tell us if something goes wrong. If your antivirus names a virus, stop and leave it on. <a href="https://github.com/necromancer302323/spicetube/issues">Report a problem</a></p>
 </div>
 <div class="in" id="manual"><h2>Add it to your usual Chrome in five steps</h2><p class="lead">You need Chrome 138 or newer on a computer. It works in a normal tab and in the installed YouTube Music app.</p>
 <div class="cta"><a class="btn go" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download Spicetube for Mac and Windows</a><a class="btn" href="#update">Update Spicetube</a></div></div>
@@ -95,7 +105,7 @@ new Spicetube.Playbar.Button("Skip 15s", "next", () =&gt; Spicetube.Player.skipF
 <div class="know"><p><b>Easy to undo</b>Remove Spicetube from the extensions page and YouTube Music is back to normal.</p><p><b>Back up your setup</b>Save your themes, add-ons and settings to one file, and restore them on another computer.</p><p><b>Only add code you trust</b>Add-ons can read and control your YouTube Music page while you’re signed in.</p></div>
 </section>
 
-<section id="update" data-g="ember" style="padding-top:0"><div class="in"><h2>Already have Spicetube? Update it</h2><p class="lead" data-os="mac">Installed with the Mac command? Just run it again. The steps below are for Spicetube in your usual Chrome.</p><p class="lead"><span id="ver" hidden></span>Your version is on the Spicetube card in <code>chrome://extensions</code>. Your themes, add-ons and settings stay as they are.</p>
+<section id="update" data-g="ember" style="padding-top:0"><div class="in"><h2>Already have Spicetube? Update it</h2><p class="lead">Installed with the one command? Just run it again. The steps below are for Spicetube in your usual Chrome.</p><p class="lead"><span id="ver" hidden></span>Your version is on the Spicetube card in <code>chrome://extensions</code>. Your themes, add-ons and settings stay as they are.</p>
 <div class="cta"><a class="btn go" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download the update</a></div></div>
 <ol class="steps">
 <li class="in"><h3>Unzip the update</h3><p data-os="mac">On a Mac, double-click Spicetube.zip in Downloads.</p><p data-os="win">On Windows, right-click Spicetube.zip and choose Extract All.</p></li>
@@ -103,11 +113,11 @@ new Spicetube.Playbar.Button("Skip 15s", "next", () =&gt; Spicetube.Player.skipF
 <li class="in"><h3>Reload Spicetube</h3><p>In <code>chrome://extensions</code>, click the round arrow on the Spicetube card. Then reload YouTube Music.</p></li></ol>
 </section>
 
-<section id="phone" data-g="teal" style="padding-top:0"><div class="in"><h2>Control it from your phone</h2><p class="lead">Optional. This small helper, Spicetube Connect, lets YouTube Music on your iPhone or Android phone find this computer. It doesn’t include Spicetube, so add that to Chrome first.</p><p class="lead" data-os="mac">If you used the Mac command, you already have this helper.</p>
+<section id="phone" data-g="teal" style="padding-top:0"><div class="in"><h2>Control it from your phone</h2><p class="lead">Optional. This small helper, Spicetube Connect, lets YouTube Music on your iPhone or Android phone find this computer. It doesn’t include Spicetube, so add that to Chrome first.</p><p class="lead">If you installed with the one command, you already have this helper.</p>
 <div class="cta"><a class="btn go" data-os="mac" href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.pkg">Download phone helper for Mac</a><a class="btn go" data-os="win" href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.exe">Download phone helper for Windows</a></div></div>
 <ol class="steps">
 <li class="in" data-os="mac"><h3>Install it on a Mac</h3><p>Open SpicetubeConnect.pkg. macOS will block it because it isn’t signed, so click Done. In System Settings, Privacy &amp; Security, click Open Anyway, then follow the installer. Allow local network access if it asks.</p></li>
-<li class="in" data-os="win"><h3>Install it on Windows</h3><p>Open SpicetubeConnect.exe and wait for the message that it’s installed. If a warning appears, see below. This version is new and hasn’t been tested on a real Windows PC yet.</p></li>
+<li class="in" data-os="win"><h3>Install it on Windows</h3><p>Open SpicetubeConnect.exe and wait for the message that it’s installed. If a warning appears, see below. It’s new, and connecting a phone to a Windows PC hasn’t been tested yet.</p></li>
 <li class="in"><h3>Tap Cast on your phone</h3><p>Keep YouTube Music open on the computer. On the same Wi-Fi, open the YouTube Music app on your phone, tap Cast and choose your computer. The music plays on the computer.</p></li></ol>
 <div data-os="win"><h3 style="margin-top:48px">Warnings you may see on Windows</h3><p class="lead" style="margin-top:4px">The first two appear because the file is new and unsigned. Only continue if you downloaded it from this page.</p>
 <div class="know" style="margin-top:24px"><p><b>Chrome says it isn’t commonly downloaded</b>Open Chrome’s downloads list and choose Keep.</p><p><b>Windows protected your PC</b>Click More info, then Run anyway.</p><p><b>Windows Firewall asks about access</b>Tick Private networks, then click Allow.</p><p><b>Smart App Control blocked it</b>Skip the phone helper. Spicetube works without it, so don’t turn that protection off.</p><p><b>Your antivirus names a virus</b>Stop, and leave your antivirus on. <a href="https://github.com/necromancer302323/spicetube/issues">Tell us the exact name it shows</a>.</p></div></div>

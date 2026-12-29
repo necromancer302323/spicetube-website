@@ -112,7 +112,7 @@ $$('[data-copy]').forEach(b=>b.onclick=async()=>{const el=$('#'+b.dataset.copy);
 /* only the installer for this computer; phones, Linux and pages without JavaScript see both */
 const ua=navigator.userAgent,os=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'':/Windows/.test(ua)?'win':/Macintosh/.test(ua)?'mac':'';
 if(os)$$('[data-os]').forEach(e=>e.hidden=e.dataset.os!==os);
-if(os==='mac'){$('#get').href='#install';$('#get').textContent='Install Spicetube'}
+if(os){$('#get').href='#install';$('#get').textContent='Install Spicetube'}
 /* the newest version number; without an answer the line stays hidden */
 fetch('https://api.github.com/repos/necromancer302323/spicetube/releases/latest').then(r=>r.ok?r.json():0).then(r=>{if(/^v[\d.]+$/.test(r?.tag_name)){$('#ver').textContent=`The latest version is ${r.tag_name.slice(1)}. `;$('#ver').hidden=false}}).catch(()=>{});
 $('#get').addEventListener('click',()=>$('#install').scrollIntoView());
