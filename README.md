@@ -3,7 +3,7 @@
 A plain static site. No build step and nothing to install.
 
 - `index.html`: everything: text, look, and the lists of extensions (`exts`) and themes (`looks`)
-- `themes/`: a screenshot of YouTube Music with each theme
+- `themes/`: screenshots of YouTube Music with each theme: `name.webp` (large) and `name-960.webp` (for the cards)
 - `privacy.html`: the privacy policy
 - `install.sh`, `install.ps1`: the one-command installers
 - `favicon.svg`: the tab icon
@@ -18,7 +18,7 @@ Then open http://localhost:4321. You can also just double-click `index.html`.
 
 ## Downloads
 
-The buttons link to the latest release of [spicetube](https://github.com/necromancer302323/spicetube/releases/latest), so a new release needs no change here as long as the file names stay the same: `Spicetube.zip`, `SpicetubeConnect.pkg` and `SpicetubeConnect.exe`. The download page starts on the visitor's kind of computer.
+The buttons link to the latest release of [spicetube](https://github.com/necromancer302323/spicetube/releases/latest), so a new release needs no change here as long as the file names stay the same: `Spicetube.zip`, `Spicetube-Mac.zip`, `Spicetube-Windows.zip`, `SpicetubeConnect.pkg` and `SpicetubeConnect.exe`. The download page shows the steps for the visitor's computer and browser.
 
 ## Put it online
 

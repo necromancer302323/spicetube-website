@@ -74,20 +74,21 @@ section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;pad
 .mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mk>div{background:#ffffff14;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:5px}
 .mk b{font-size:15px}.mk p{color:#aaa;flex:1}.mk button{align-self:flex-end;background:#fff;color:#000;border-radius:16px;min-height:30px;padding:0 14px;transition:background .25s,color .25s}.mk .got{background:#ffffff2b;color:#fff}
+.th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.th button{text-align:left;font-size:14px;font-weight:500}.th i{display:block;aspect-ratio:16/10;border-radius:10px;margin-bottom:6px;box-shadow:inset 0 0 0 1px #ffffff2b;position:relative;overflow:hidden}.th i::before{content:"";position:absolute;left:12%;top:18%;width:42%;height:9%;border-radius:9px;background:currentColor;box-shadow:0 14px #ffffff59,0 28px #ffffff2b}.th i::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:#ffffff1f}.th [aria-pressed=true] i{box-shadow:0 0 0 2px var(--hi,#ff0000)}
 .ly{position:absolute;inset:0 0 0;background:radial-gradient(circle at 25% 30%,#8d4632,#2c1416 78%);display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:7%;padding:0 7%}
 .ly p{font:700 clamp(16px,3.2cqw,23px)/1.25 Gabarito,sans-serif;padding:6px 0;opacity:.38;transition:opacity .4s,transform .4s;transform-origin:left}.ly .on{opacity:1;transform:scale(1.06)}
-.bar{grid-column:1/-1;background:#212121;display:flex;align-items:center;gap:8px;padding:0 14px;position:relative}
-.bar::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:#ff0000;transform-origin:left;transform:scaleX(.3);animation:prog 40s linear infinite}.bar.off::before{animation-play-state:paused}
+.bar{grid-column:1/-1;background:color-mix(in srgb,var(--app),#fff 12%);display:flex;align-items:center;gap:8px;padding:0 14px;position:relative}
+.bar::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--hi,#ff0000);transform-origin:left;transform:scaleX(.3);animation:prog 40s linear infinite}.bar.off::before{animation-play-state:paused}
 @keyframes prog{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
 .bar .cov{width:38px;border-radius:6px;margin-left:8px}.bar div{margin-right:auto;padding-left:4px}.bar small{display:block;color:#aaa;font-size:13px}
 .bar button{display:grid;place-items:center;width:40px;height:44px;border-radius:50%}.bar svg.i{width:22px;height:22px}
 #lyb{animation:popin .45s var(--ease)}#lyb.on{color:#ff5a4d}
 @keyframes popin{from{opacity:0;transform:scale(0)}}
-.flame{position:absolute;left:14px;bottom:72px;width:48px;height:48px;border-radius:50%;background:#282828;display:grid;place-items:center;color:#ff0000;transition:scale .2s var(--ease)}
+.flame{position:absolute;left:14px;bottom:72px;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--app),#fff 15%);display:grid;place-items:center;color:var(--hi,#ff0000);transition:scale .2s var(--ease)}
 .flame svg{width:27px;height:27px;fill:currentColor;transform-origin:50% 90%}
 .flame:is(:hover,[aria-expanded=true]){scale:1.12}.flame:is(:hover,[aria-expanded=true]) svg{animation:flick .7s infinite}
 @keyframes flick{25%{transform:scale(1.08,.94) rotate(-4deg)}50%{transform:scale(.94,1.12) rotate(3deg)}75%{transform:scale(1.05,.97) rotate(-2deg)}}
-.pop{position:absolute;left:64px;bottom:122px;width:196px;background:#282828;border-radius:14px;padding:6px;box-shadow:0 8px 32px #000a;transform-origin:bottom left;animation:open .22s var(--ease)}
+.pop{position:absolute;left:64px;bottom:122px;width:196px;background:color-mix(in srgb,var(--app),#fff 15%);border-radius:14px;padding:6px;box-shadow:0 8px 32px #000a;transform-origin:bottom left;animation:open .22s var(--ease)}
 @keyframes open{from{opacity:0;transform:scale(.6)}}
 .pop button{display:flex;gap:12px;align-items:center;width:100%;min-height:40px;padding:0 12px;border-radius:9px;text-align:left}.pop button:is(:hover,.hot){background:#ffffff1f}
 .cur{position:absolute;left:0;top:0;width:24px;height:24px;pointer-events:none;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .3s;fill:#fff;stroke:#2c171b;stroke-width:1.5}
@@ -194,7 +195,9 @@ body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts se
 .viewer.out{background:#ebeae800;transition:background .3s}.viewer.out :is(.rail,.shut,.big>div){opacity:0!important;transition:opacity .15s}
 .reel{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:11dvh 5vw 11dvh var(--rail);overscroll-behavior:contain;outline:0}
 .big{height:78dvh;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:.3;will-change:transform}
-.big img,.big>div{width:min(100%,(78dvh - 76px)*1.6)}.big img{height:auto;aspect-ratio:16/10;border-radius:16px;background:#dcdad7;box-shadow:0 24px 60px #0003}
+/* the large picture is 2880 wide: never shown bigger than that */
+.viewer{--max:1800px}@media(min-resolution:1.2dppx){.viewer{--max:1440px}}
+.big img,.big>div{width:min(100%,var(--max),(78dvh - 76px)*1.6)}.big img{height:auto;aspect-ratio:16/10;border-radius:16px;background:#dcdad7 0 0/100% 100%;box-shadow:0 24px 60px #0003}
 .big>div{display:flex;align-items:center;gap:16px}.big h2{font-size:clamp(22px,2.4vw,32px);margin-right:auto}.big small{display:block;font:15px "Instrument Sans",sans-serif;color:var(--soft);letter-spacing:0}
 .rail{position:absolute;left:0;top:0;bottom:0;width:var(--rail);pointer-events:none;-webkit-mask:linear-gradient(#0000 6%,#000 32% 68%,#0000 94%);mask:linear-gradient(#0000 6%,#000 32% 68%,#0000 94%)}
 .rail button{position:absolute;left:34px;top:calc(50% - 22px);height:44px;display:flex;align-items:center;gap:14px;pointer-events:auto;transform-origin:22px 50%}
@@ -213,7 +216,7 @@ body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts se
 .video video{width:100%;height:100%;object-fit:cover;display:block}
 .video svg{position:absolute;inset:0;width:100%;height:100%}.video p{position:absolute;left:20px;bottom:16px;font-weight:600}
 .box{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:15px}
-.os{display:flex;gap:4px;background:#ffe4e0;border-radius:24px;padding:4px}.os button{flex:1;min-height:44px;border-radius:22px;font-weight:600}.os [aria-pressed=true]{background:var(--ink);color:#fff}
+.for{margin:0;font-size:24px;line-height:1.2}.swap{align-self:flex-start;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit}.box [hidden]{display:none}.wrong summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px}.wrong label{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:600}.wrong select{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #0002;border-radius:13px;background:#fff;color:var(--ink);font:inherit}
 .cmd{background:var(--app);color:#fff;border-radius:13px;padding:13px 15px;font-size:15px}
 ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(--rose);font-weight:700}
 .box small{font-size:14px;color:var(--soft)}
@@ -240,6 +243,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="s-flame" viewBox="0 0 24 24"><path d="M12 2C9 6 6 8.5 6 13a6 6 0 0 0 12 0c0-2-1-3.700-2-5 0 2-1 3-2 3 .5-3-.5-6.500-2-9zm0 16a3 3 0 0 1-3-3c0-1.500 1-2.500 2-3.500 0 1.500.8 2 1.500 2 .8 0 1.200-.4 1.500-1 .6.8 1 1.600 1 2.500a3 3 0 0 1-3 3z"/></symbol>
 <symbol id="s-shop" viewBox="0 0 24 24"><path d="M4 4h16l1 5a3 3 0 0 1-2 2.800V20H5v-8.200A3 3 0 0 1 3 9l1-5zm3 8v6h10v-6a3 3 0 0 1-2.500-1 3.300 3.300 0 0 1-5 0A3 3 0 0 1 7 12z"/></symbol>
+<symbol id="s-pal" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 1.600 1.600 0 0 0 1.200-2.700 1.600 1.600 0 0 1 1.200-2.700H16.500A4.500 4.500 0 0 0 21 11.100C21 6.600 17 3 12 3zM6.800 12.500a1.400 1.400 0 1 1 0-2.800 1.400 1.400 0 0 1 0 2.800zm2.700-4a1.400 1.400 0 1 1 0-2.800 1.400 1.400 0 0 1 0 2.800zm5 0a1.400 1.400 0 1 1 0-2.800 1.400 1.400 0 0 1 0 2.800zm2.700 4a1.400 1.400 0 1 1 0-2.800 1.400 1.400 0 0 1 0 2.800z"/></symbol>
 <symbol id="s-imp" viewBox="0 0 24 24"><path d="M4 6h10v2H4V6zm0 4h10v2H4v-2zm0 4h6v2H4v-2zm13-8v7.200l2.600-2.600L21 12l-5 5-5-5 1.400-1.400 2.600 2.600V6h2z"/></symbol>
 <symbol id="s-lyr" viewBox="0 0 24 24"><path d="M3 5h12v2H3V5zm0 4h12v2H3V9zm0 4h8v2H3v-2zm14-8h4v2h-2v9a3 3 0 1 1-2-2.800V5z"/></symbol>
 <symbol id="s-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -278,7 +282,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
         <div class="bar" id="bar"><button id="pl"></button><button id="nx" aria-label="Next song"><svg class="i"><use href="#s-next"/></svg></button><span class="cov" id="ncov"></span><div><span id="nname"></span><small id="nby"></small></div><button id="lyb" aria-label="Synced lyrics" hidden><svg class="i"><use href="#s-lyr"/></svg></button></div>
       </div>
       <button class="flame" id="flameb" aria-label="Open the Spicetube menu" aria-expanded="false"><svg><use href="#s-flame"/></svg></button>
-      <div class="pop" id="pop" hidden><button data-page="market" id="pm"><svg class="i"><use href="#s-shop"/></svg>Marketplace</button><button data-page="import"><svg class="i"><use href="#s-imp"/></svg>Spotify Import</button></div>
+      <div class="pop" id="pop" hidden><button data-page="market" id="pm"><svg class="i"><use href="#s-shop"/></svg>Marketplace</button><button data-page="themes"><svg class="i"><use href="#s-pal"/></svg>Themes</button><button data-page="import"><svg class="i"><use href="#s-imp"/></svg>Spotify Import</button></div>
       <svg class="cur" id="cur" viewBox="0 0 24 24" style="opacity:0" aria-hidden="true"><path d="M5 2v17l4.500-4 3 6.500 3-1.300-3-6.400 6-.4z"/></svg>
     </div>
     <ul class="how" id="how"><li>Click the flame</li><li>Open the Marketplace</li><li>Press Install</li><li>Use it right away</li></ul>
@@ -310,8 +314,8 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
   <p>Still stuck? <a href="https://github.com/necromancer302323/spicetube/issues">Report a problem on GitHub</a>.</p>
   <div class="qs">
     <div><h3>Getting started</h3>
-      <details name="q"><summary>How do I download it?</summary><p>Press Download at the top and pick Mac, Windows or Chrome. On Mac and Windows you paste one command and sign in to Google once. You need Google Chrome 138 or newer.</p></details>
-      <details name="q"><summary>How do I open the Marketplace?</summary><p>Click the flame in YouTube Music, then Marketplace. Press Install on anything you like.</p></details>
+      <details name="q"><summary>How do I download it?</summary><p>Press Download at the top. The page shows the steps for the computer and browser you’re using: you paste one command and sign in to Google once. It works with Chrome, Edge, Brave, Vivaldi and Opera. Safari and Firefox don’t work yet.</p></details>
+      <details name="q"><summary>How do I open the Marketplace?</summary><p>Click the flame in the bottom left corner of YouTube Music, then Marketplace. Press Install on anything you like.</p></details>
       <details name="q"><summary>Is it safe for my account?</summary><p>Spicetube has no accounts, ads or analytics, and doesn’t read or store your password. Extensions can control the YouTube Music page while you’re signed in, so only add code from people you trust.</p></details>
       <details name="q"><summary>How do I remove it?</summary><p>If you added it to your own Chrome, remove it in <code>chrome://extensions</code>. If you used the command on Windows, uninstall it in Settings, Apps. On a Mac, run the command again with <code>-s uninstall</code> at the end.</p></details>
     </div>
@@ -326,7 +330,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </main>
 
 <main id="looks" hidden><section><div class="wrap">
-  <h1 tabindex="-1">Pick a theme</h1><p>151 themes, shown on the real YouTube Music. Click one to see it large, and install it from the Marketplace in Spicetube. The newest ones arrive with the next update.</p>
+  <h1 tabindex="-1">Pick a theme</h1><p>151 themes, shown on the real YouTube Music. Click one to see it large. After you download Spicetube, each one installs with one click on its Themes page.</p>
   <div class="cats" id="tcats" role="group" aria-label="Show"></div>
   <div class="shots" id="shots"></div>
   <p class="tiny">Album covers and photos in the screenshots belong to their owners.</p>
@@ -345,16 +349,18 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </div></section></main>
 
 <main id="get" hidden><section class="faq"><div class="wrap">
-  <h1 tabindex="-1">Download Spicetube</h1><p>Pick your computer and follow the steps. You need Google Chrome 138 or newer.</p>
+  <h1 tabindex="-1">Download Spicetube</h1><p>Works with Chrome, Edge, Brave, Vivaldi and Opera, on Mac and Windows.</p>
   <div class="two">
     <!-- Install video: put <div class="video"><video src="install.mp4" poster="poster.jpg" controls playsinline></video></div> here -->
     <div class="box">
-      <div class="os" role="group" aria-label="Choose how to install"><button data-os="mac">Mac</button><button data-os="win">Windows</button><button data-os="chrome">Chrome</button></div>
+      <h2 id="for" class="for" aria-live="polite"></h2>
       <div class="cmd" id="cmd"><code id="code"></code></div>
       <ol class="st" id="steps"></ol>
       <button class="btn" id="copy">Copy the command</button>
       <a class="btn" id="zip" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip"><svg class="i"><use href="#s-down"/></svg>Download Spicetube.zip</a>
       <small id="note"></small>
+      <button class="swap" id="swap"></button>
+      <details class="wrong"><summary>Using something else?</summary><label>Computer <select id="os"><option value="mac">Mac</option><option value="win">Windows</option><option value="linux">Linux or Chromebook</option></select></label><label>Browser <select id="browser"></select></label></details>
     </div>
   </div>
 </div></section></main>
@@ -371,18 +377,22 @@ const words=['Lights come on along the bay','Leave the radio on low','We were ha
 
 /* the app in the hero */
 const shop=[['Synced Lyrics','Follow the song line by line.'],['Equalizer','6 bands, with presets.'],['Mini Player','Stays on top of other apps.'],['Sleep Timer','Fades out, then pauses.']];
+const paints=[['030303','ff0000','YouTube Music'],['040b12','28e7ff','Neon Cyan'],['1e1e2e','cba6f7','Catppuccin Mocha'],['2a0714','ff3d71','Ruby'],['16201a','c9d8a4','Gallery Forest Room'],['0c1424','e8c468','Magazine Navy']];let paint=0;
 let page='home',song=0,line=0,playing=!calm;const got=new Set;
 const homeView=()=>{const s=k=>k.map(i=>`<div>${cov(i)}<b>${songs[i][0]}</b><small>${songs[i][1]}</small></div>`).join('');return `<div><div class="chips"><span>Relax</span><span>Energize</span><span>Focus</span><span>Commute</span></div><h4>Listen again</h4><div class="row">${s([0,1,2,3])}</div><h4>New this week</h4><div class="row">${s([3,2,0,1])}</div></div>`};
 function draw(){
   $('view').innerHTML={
     home:homeView(),
     market:`<div><h4>Marketplace</h4><div class="mk">${shop.map(([n,d])=>`<div><b>${n}</b><p>${d}</p><button data-get="${n}"></button></div>`).join('')}</div></div>`,
+    themes:`<div><h4>Themes</h4><div class="th">${paints.map(([m,b,n],i)=>`<button data-paint="${i}"><i style="background:#${m};color:#${b}"></i>${n}</button>`).join('')}</div></div>`,
     lyrics:`<div class="ly">${cov(song)}<div>${words.map(w=>`<p>${w}</p>`).join('')}</div></div>`,
     import:`<div><h4>Spotify Import</h4><p style="color:#aaa;max-width:42ch">Paste a public playlist link, check the matches, and create the same playlist in YouTube Music.</p></div>`}[page];
   marks();
 }
 function marks(){
   all('[data-get]').forEach(b=>{const on=got.has(b.dataset.get);b.className=on?'got':'';b.textContent=on?'Installed':'Install'});
+  all('[data-paint]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.paint===paint));
+  const a=$('app').style;if(paint){a.setProperty('--app','#'+paints[paint][0]);a.setProperty('--hi','#'+paints[paint][1])}else{a.removeProperty('--app');a.removeProperty('--hi')}
   $('lyb').hidden=!got.has('Synced Lyrics');$('lyb').classList.toggle('on',page==='lyrics');
   all('.ly p').forEach((p,i)=>p.classList.toggle('on',i===line));
 }
@@ -394,6 +404,7 @@ $('app').addEventListener('click',e=>{
   if(!b)menu(false);
   else if(b.id==='flameb')menu($('pop').hidden);
   else if(b.dataset.page)show(b.dataset.page);
+  else if(b.dataset.paint){paint=+b.dataset.paint;marks()}
   else if(b.dataset.get){const n=b.dataset.get;got.has(n)?got.delete(n):got.add(n);marks()}
   else if(b.id==='lyb')show(page==='lyrics'?'home':'lyrics');
   else if(b.id==='pl'){playing=!playing;bar()}
@@ -495,7 +506,7 @@ function themes(){
 }
 const tick=()=>{due||=requestAnimationFrame(themes)};addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);themes();
 
-/* every theme: picture in themes/, its two main colours, name, categories, and for other people's themes who made it and where */
+/* every theme: picture in themes/ (name.webp, and name-960.webp for the cards), its two main colours, name, categories, and for other people's themes who made it and where */
 const looks=[
  ["magazine-ink","12110f","e9523f","Magazine Ink","full dark red"],
  ["neon-cyan","040b12","28e7ff","Neon Cyan","full dark green"],
@@ -654,28 +665,35 @@ $('tcats').innerHTML=Object.entries(kinds).map(([k,n])=>`<button data-kind="${k}
 function shots(){
   const q=$('tfind').value.trim().toLowerCase(),l=now=looks.filter(t=>(!kind||t[4].split(' ').includes(kind))&&`${t[3]} ${t[4]} ${t[5]||''}`.toLowerCase().includes(q));
   all('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
-  $('shots').innerHTML=l.map(([f,,,n,,by,repo],i)=>`<article class="shot"><button class="see" data-see="${i}" aria-label="See ${n} larger"><img src="themes/${f}.webp" width="1440" height="900" loading="lazy" decoding="async" alt=""></button><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('')||'<p class="none">No theme matches. Try another word.</p>';
+  $('shots').innerHTML=l.map(([f,,,n,,by,repo],i)=>`<article class="shot"><button class="see" data-see="${i}" aria-label="See ${n} larger"><img src="themes/${f}-960.webp" width="1600" height="1000" loading="lazy" decoding="async" alt=""></button><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('')||'<p class="none">No theme matches. Try another word.</p>';
 }
 $('tcats').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.kind;shots()}};$('tfind').oninput=shots;shots();
 
 /* the large view: the picture grows out of its card, then each scroll brings the next theme forward */
 const V=$('viewer'),reel=$('reel'),rail=$('rail');let S=1,cur=-1,busy=0,first=0;
+/* pictures are fetched ahead, nearest first and both up and down, so the next one is there before you are */
+const fetched={};let queue=[],going=0,ahead=1,sharp=true;
+const fetchNext=()=>{while(going<8&&queue.length){const f=queue.shift();if(fetched[f])continue;const p=fetched[f]=new Image;going++;p.onload=()=>{going--;fetchNext()};p.onerror=()=>{delete fetched[f];going--;fetchNext()};p.src=`themes/${f}.webp`}};
+const warm=i=>{
+  for(let j=Math.max(0,i-5);j<=Math.min(now.length-1,i+5);j++)reel.children[j].querySelector('img').style.backgroundImage=`url(themes/${now[j][0]}-960.webp)`; // the small one shows until the sharp one is there
+  if(sharp){queue=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9,10,-10].map(k=>now[i+k*ahead]?.[0]).filter(Boolean);fetchNext()}
+};
 const place=()=>{
   busy=0;if(!V.open)return;
   const at=reel.scrollTop/S,i=Math.min(now.length-1,Math.max(0,Math.round(at)));
   for(let j=Math.max(0,i-2);j<=Math.min(now.length-1,i+2);j++){
     const a=reel.children[j],d=Math.min(1,Math.abs(j-at)),im=a.querySelector('img');
-    if(!im.src)im.src=`themes/${now[j][0]}.webp`;
+    if(!im.src){im.src=`themes/${now[j][0]}${sharp?'':'-960'}.webp`;im.decode().catch(()=>{})} // unpacked before it's on screen
     a.style.transform=calm?'':`scale(${1-.2*d})`;a.style.opacity=1-.7*d;
   }
   [...rail.children].forEach((b,j)=>{
     const d=j-at,n=Math.abs(d),far=n>7;b.style.visibility=far?'hidden':'';if(far)return;
     b.style.transform=`translateY(${d*54+Math.max(-1,Math.min(1,d))*12}px) scale(${Math.max(.55,1.15-.35*Math.min(n,1)-.04*n)})`;b.style.opacity=n<.5?1:Math.max(.12,.62-.08*n);
   });
-  if(i!==cur){rail.children[cur]?.removeAttribute('aria-current');rail.children[cur=i].setAttribute('aria-current','true')}
+  if(i!==cur){ahead=i<cur?-1:1;warm(i);rail.children[cur]?.removeAttribute('aria-current');rail.children[cur=i].setAttribute('aria-current','true')}
 };
 const look=()=>{busy||=requestAnimationFrame(place)},to=(i,smooth)=>reel.scrollTo({top:i*S,behavior:smooth&&!calm&&Math.abs(i-cur)<6?'smooth':'instant'});
-const fit=()=>{S=reel.firstElementChild?.offsetHeight||1};
+const fit=()=>{S=reel.firstElementChild?.offsetHeight||1;sharp=(reel.querySelector('img')?.offsetWidth||999)*devicePixelRatio>960}; // on small screens the small picture is already sharp
 function grow(im,from,back){
   if(calm||!from?.width)return;
   const b=im.getBoundingClientRect(),k=[{transform:`translate(${from.left-b.left}px,${from.top-b.top}px) scale(${from.width/b.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}];
@@ -683,7 +701,7 @@ function grow(im,from,back){
 }
 function see(i){
   const from=document.querySelector(`[data-see="${i}"] img`).getBoundingClientRect();
-  reel.innerHTML=now.map(([f,,,n,,by,repo])=>`<article class="big"><img width="1440" height="900" alt="YouTube Music with the ${n} theme"><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('');
+  reel.innerHTML=now.map(([f,,,n,,by,repo])=>`<article class="big"><img width="1600" height="1000" decoding="async" alt="YouTube Music with the ${n} theme"><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('');
   rail.innerHTML=now.map(([,m,b,n],j)=>`<button data-to="${j}" tabindex="-1" title="${n}"><i style="background:linear-gradient(135deg,#${m} 50%,#${b} 51%)"></i><span>${n}</span></button>`).join('');
   try{history.pushState({to:'looks',look:1},'')}catch{}
   cur=-1;first=aim=i;V.showModal();document.documentElement.style.overflow='hidden';fit();to(i);place();reel.focus();
@@ -699,6 +717,7 @@ async function unsee(){
 V.addEventListener('close',()=>{document.documentElement.style.overflow='';document.querySelector(`[data-see="${cur}"]`)?.focus({preventScroll:true})});
 const leave=()=>{if(history.state?.look)history.back();else unsee()};
 V.addEventListener('cancel',e=>{e.preventDefault();leave()});$('shut').onclick=leave;
+$('shots').onpointerover=e=>{const b=e.target.closest('.see');if(b&&sharp){queue=[now[b.dataset.see][0]];fetchNext()}}; // pointing at a card fetches its large picture
 $('shots').onclick=e=>{const b=e.target.closest('.see');if(b)see(+b.dataset.see)};
 /* one flick or one notch of the wheel moves one theme; the slowing-down tail of a trackpad flick doesn't count */
 let aim=0,acc=0,then=0,stepped=0,was=0;
@@ -761,14 +780,29 @@ function minis(){
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.cat;minis();document.querySelector(`[data-cat="${cat}"]`).focus({preventScroll:true})}};
 minis();
 
-const ways={
- mac:{cmd:'curl -fsSL https://spicetube-website.vercel.app/install.sh | bash',steps:['Open Terminal from Spotlight.','Paste the command and press Return.','Sign in to Google once.'],note:'Spicetube opens as its own app. Run the command again to update.'},
- win:{cmd:'irm https://spicetube-website.vercel.app/install.ps1 | iex',steps:['Open PowerShell from the Start menu.','Paste the command and press Enter.','Sign in to Google once.'],note:'Spicetube opens from the Start menu. Run the command again to update.'},
- chrome:{steps:['Unzip the file and move the folder to Documents.','In <code>chrome://extensions</code>, turn on Developer mode.','Click Load unpacked and choose the Spicetube folder.','Under Details, turn on Allow User Scripts.','Reload YouTube Music.'],note:'This adds Spicetube to the Chrome you already use. For Phone Sync, also get the phone helper for <a href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.pkg">Mac</a> or <a href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.exe">Windows</a>. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How it works</a>'}};
-let os=/Win/.test(navigator.platform)?'win':'mac';
-function way(){const w=ways[os];all('.os button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os));$('cmd').hidden=$('copy').hidden=!w.cmd;$('zip').hidden=!!w.cmd;$('code').textContent=w.cmd||'';$('steps').innerHTML=w.steps.map(s=>`<li>${s}</li>`).join('');$('note').innerHTML=w.note;$('copy').textContent='Copy the command'}
-document.querySelector('.os').onclick=e=>{const b=e.target.closest('button');if(b){os=b.dataset.os;way()}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(ways[os].cmd);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'));$('copy').textContent='Selected, now copy it'}};
+// The steps for the visitor's own computer and browser. The "Using something else?" lists are for when that guess is wrong: Vivaldi, for one, says it's Chrome.
+const names={chrome:'Chrome',edge:'Edge',brave:'Brave',vivaldi:'Vivaldi',opera:'Opera',safari:'Safari',firefox:'Firefox'},ua=navigator.userAgent,
+ phone=/Android|iPhone|iPad|iPod/.test(ua)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),site='https://spicetube-website.vercel.app/';
+let os=/Win/.test(navigator.platform)?'win':/Mac/.test(navigator.platform)?'mac':'linux',own=false,
+ browser=/Firefox|FxiOS/.test(ua)?'firefox':/Edg/.test(ua)?'edge':/OPR\//.test(ua)?'opera':navigator.brave?'brave':/Chrome|CriOS/.test(ua)?'chrome':'safari';
+function way(){
+  const name=names[browser],runs=!/safari|firefox/.test(browser),cmd=os!=='linux'&&!own,pc={mac:'Mac',win:'Windows',linux:'Linux'}[os],release='https://github.com/necromancer302323/spicetube/releases/latest/download/';
+  $('for').textContent=phone?'Open this page on your computer':cmd||!runs?`${name} on ${pc}`:`Add it to your own ${name}`;
+  $('cmd').hidden=$('copy').hidden=phone||!cmd;$('zip').hidden=phone||cmd||!runs;$('steps').hidden=phone||(!cmd&&!runs);
+  $('code').textContent=os==='win'?`${runs&&browser!=='chrome'?`$env:SPICETUBE_BROWSER='${browser}'; `:''}irm ${site}install.ps1 | iex`:`curl -fsSL ${site}install.sh | bash${runs&&browser!=='chrome'?` -s ${browser}`:''}`;
+  $('steps').innerHTML=(cmd?[os==='win'?'Open PowerShell from the Start menu.':'Open Terminal from Spotlight (Cmd+Space).',`Paste the command and press ${os==='win'?'Enter':'Return'}.`,`Sign in to Google once, in the ${runs?name:'browser'} tab that opens.`]
+   :['Download Spicetube.zip below, unzip it and move the folder to Documents.',`Type <code>${browser}://extensions</code> in ${name}’s address bar and turn on Developer mode.`,'Click Load unpacked and choose the Spicetube folder.',/chrome|edge/.test(browser)?'Open Spicetube’s Details and turn on Allow User Scripts.':'Open Spicetube’s Details. If there is an Allow User Scripts switch, turn it on.','Reload YouTube Music.']).map(x=>`<li>${x}</li>`).join('');
+  $('note').innerHTML=phone?'Spicetube runs on a Mac or Windows computer. Afterwards, Phone Sync lets this phone control it.'
+   :!runs?(cmd?`Spicetube can’t run in ${name} yet. This command opens it in Chrome, Edge, Brave, Vivaldi or Opera, whichever you have. If you have none of them, install one first.`:`Spicetube can’t run in ${name} yet. Open this page in Chrome, Edge, Brave, Vivaldi or Opera.`)
+   :cmd?`Afterwards, open Spicetube from ${os==='win'?'the Start menu':'Spotlight'}. Run the command again to update.`
+   :`This adds Spicetube to the ${name} you already use, so you stay signed in.${os==='linux'?'':` For Phone Sync, also get the <a href="${release}SpicetubeConnect.${os==='win'?'exe':'pkg'}">phone helper</a>. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How it works</a>`}`;
+  $('swap').hidden=phone||!runs||os==='linux';$('swap').textContent=own?'Use the one-command install instead':`Add it to your own ${name} by hand instead`;
+  $('copy').textContent='Copy the command';$('os').value=os;$('browser').value=browser;
+}
+$('browser').innerHTML=Object.entries(names).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('browser').onchange=e=>{browser=e.target.value;way()};$('os').onchange=e=>{os=e.target.value;way()};$('swap').onclick=()=>{own=!own;way()};
+document.querySelector('.wrong').hidden=phone;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'));$('copy').textContent=document.execCommand('copy')?'Copied':'Selected, now copy it'}};
 way();
 if(/^#(install|update|phone)$/.test(location.hash))go('get',true);
 }
