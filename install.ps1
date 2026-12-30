@@ -1,6 +1,6 @@
 # Adds Spicetube to the browser you already use on Windows, and sets up the Phone Sync helper. No administrator rights needed. Run it again to update.
 #   irm https://spicetube-website.vercel.app/install.ps1 | iex
-# In a browser of your choice (chrome, edge, brave, vivaldi or opera):  $env:SPICETUBE_BROWSER='edge'; irm … | iex
+# In a browser of your choice (chrome, edge, brave, vivaldi, opera or firefox):  $env:SPICETUBE_BROWSER='edge'; irm … | iex
 # To remove it: Settings > Apps > Spicetube > Uninstall
 & {
   $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads very slow
@@ -12,12 +12,13 @@
     $browsers = [ordered]@{
       chrome = 'Chrome', 'Google\Chrome\Application\chrome.exe', "$env:LOCALAPPDATA\Google\Chrome\User Data"; edge = 'Edge', 'Microsoft\Edge\Application\msedge.exe', "$env:LOCALAPPDATA\Microsoft\Edge\User Data"
       brave = 'Brave', 'BraveSoftware\Brave-Browser\Application\brave.exe', "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data"; vivaldi = 'Vivaldi', 'Vivaldi\Application\vivaldi.exe', "$env:LOCALAPPDATA\Vivaldi\User Data"
-      opera = 'Opera', 'Programs\Opera\opera.exe', "$env:APPDATA\Opera Software\Opera Stable" }
+      opera = 'Opera', 'Programs\Opera\opera.exe', "$env:APPDATA\Opera Software\Opera Stable"
+      firefox = 'Firefox', 'Mozilla Firefox\firefox.exe', '' }
     $find = { param($b) if ($b -and $browsers.Contains($b)) { $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA | Where-Object { $_ } | ForEach-Object { "$_\$($browsers[$b][1])" } | Where-Object { Test-Path $_ } | Select-Object -First 1 } }
     # The browser asked for, else the one from last time, else the first one there is
     $last = if (Test-Path "$app\browser") { "$(Get-Content "$app\browser" -TotalCount 1)".Trim() }
     $browser = @($env:SPICETUBE_BROWSER, $last) + @($browsers.Keys) | Where-Object { & $find $_ } | Select-Object -First 1
-    if (-not $browser) { throw "Spicetube needs Chrome, Edge, Brave, Vivaldi or Opera. Install one of them and run this again. It can't run in Firefox yet." }
+    if (-not $browser) { throw "Spicetube needs Chrome, Edge, Brave, Vivaldi, Opera or Firefox. Install one of them and run this again." }
     $exe = & $find $browser; $name, $null, $data = $browsers[$browser]
     if ($env:SPICETUBE_BROWSER -and $env:SPICETUBE_BROWSER -ne $browser) { Write-Host "$env:SPICETUBE_BROWSER can't be used for Spicetube on this computer, so it will use $name." } else { Write-Host "Spicetube will use $name." }
     New-Item -ItemType Directory $temp | Out-Null
@@ -28,8 +29,10 @@
     if (-not (Test-Path "$temp\new\extension\manifest.json")) { throw 'The download is incomplete. Try again.' }
     if (Get-Process SpicetubeConnect -ErrorAction SilentlyContinue) { Stop-Process -Name SpicetubeConnect -Force; Start-Sleep 3 }
     New-Item -ItemType Directory -Force $app | Out-Null
-    if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
-    Move-Item "$temp\new\extension" $folder
+    if ($browser -ne 'firefox') {
+      if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
+      Move-Item "$temp\new\extension" $folder
+    }
     Set-Content "$app\browser" $browser -Encoding ascii
     # Older versions opened as a program of their own
     Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Spicetube.lnk" -ErrorAction SilentlyContinue
@@ -40,6 +43,18 @@
     Remove-Item Env:SPICETUBE_QUIET
     if ($setup.ExitCode) { Write-Host "Windows or your antivirus blocked the Phone Sync helper. Everything else works without it." -ForegroundColor Yellow } else { Write-Host 'Phone Sync is ready.' }
 
+    # Firefox runs Spicetube as a script, inside a free add-on. It only accepts both from the person using it.
+    if ($browser -eq 'firefox') {
+      $step = { param($url, $text) Write-Host "`n$text"; if (-not $env:SPICETUBE_NO_OPEN) { Start-Process $exe $url; $null = Read-Host "Press Enter when that's done" } }
+      if ($last -eq 'firefox') { Write-Host 'Spicetube updates itself in Firefox.' }
+      else {
+        & $step 'https://addons.mozilla.org/firefox/addon/violentmonkey/' '1 of 2. In Firefox, press "Add to Firefox". Violentmonkey is a free add-on that runs scripts on websites.'
+        & $step 'https://spicetube-website.vercel.app/spicetube.user.js' '2 of 2. Press Install on the page that opens.'
+        Write-Host "`nDone. A flame button in the bottom left of YouTube Music opens Spicetube."
+      }
+      if (-not $env:SPICETUBE_NO_OPEN) { Start-Process $exe $music }
+      return
+    }
     # The browser lists the folders of added extensions in its settings
     $path = '"path":"' + $folder.Replace('\', '\\') + '"'
     $added = { [bool](Get-ChildItem $data -Depth 1 -File -Filter '*Preferences' -ErrorAction SilentlyContinue | Where-Object { Select-String -LiteralPath $_.FullName -SimpleMatch $path -Quiet -ErrorAction SilentlyContinue }) }

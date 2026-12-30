@@ -1,11 +1,39 @@
 #!/bin/bash
 # Adds Spicetube to the browser you already use on this Mac, and sets up the Phone Sync helper. No app and no password needed. Run it again to update.
 #   curl -fsSL https://spicetube-website.vercel.app/install.sh | bash
-# In a browser of your choice (chrome, edge, brave, vivaldi or opera):  … | bash -s edge
+# In a browser of your choice (chrome, edge, brave, vivaldi, opera, firefox or safari):  … | bash -s safari
 # To remove it:  curl -fsSL https://spicetube-website.vercel.app/install.sh | bash -s uninstall
-name() { case "$1" in chrome) echo "Google Chrome" ;; edge) echo "Microsoft Edge" ;; brave) echo "Brave Browser" ;; vivaldi) echo Vivaldi ;; opera) echo Opera ;; esac; }
+name() { case "$1" in chrome) echo "Google Chrome" ;; edge) echo "Microsoft Edge" ;; brave) echo "Brave Browser" ;; vivaldi) echo Vivaldi ;; opera) echo Opera ;; firefox) echo Firefox ;; safari) echo Safari ;; esac; }
 data() { case "$1" in chrome) echo Google/Chrome ;; edge) echo "Microsoft Edge" ;; brave) echo BraveSoftware/Brave-Browser ;; vivaldi) echo Vivaldi ;; opera) echo com.operasoftware.Opera ;; esac; }
 has() { local N; N=$(name "$1"); [ -n "$N" ] && { [ -d "/Applications/$N.app" ] || [ -d "$HOME/Applications/$N.app" ]; }; }
+go() { [ -n "$SPICETUBE_NO_OPEN" ] || open "$@"; }
+step() { echo; echo "$1"; [ -n "$SPICETUBE_NO_OPEN" ] || { printf "Press Return when that's done. "; read -r _ < /dev/tty; }; }
+# Safari and Firefox run Spicetube as a script, inside a free add-on. They only accept both from the person using them, so this opens each place and waits.
+script() {
+  local N SITE=https://spicetube-website.vercel.app K; N=$(name "$1")
+  if [ "$1" = "$2" ]; then [ "$1" = firefox ] && echo "Spicetube updates itself in Firefox." || echo "The helper is up to date. To update Spicetube itself, click </> next to the address bar on YouTube Music."; go -a "$N" https://music.youtube.com/; return; fi
+  if [ "$1" = firefox ]; then
+    go -a Firefox https://addons.mozilla.org/firefox/addon/violentmonkey/
+    step "1 of 2. In Firefox, press \"Add to Firefox\". Violentmonkey is a free add-on that runs scripts on websites."
+    go -a Firefox $SITE/spicetube.user.js
+    step "2 of 2. Press Install on the page that opened."
+  else
+    if [ ! -d /Applications/Userscripts.app ]; then
+      go "macappstore://apps.apple.com/app/id1463298887"
+      echo; echo "Get Userscripts in the App Store window. It's a free app that runs scripts on websites. Waiting for it…"
+      for K in $(seq 900); do if [ -d /Applications/Userscripts.app ] || [ -n "$SPICETUBE_NO_OPEN" ]; then break; fi; sleep 1; done
+      [ -d /Applications/Userscripts.app ] || [ -n "$SPICETUBE_NO_OPEN" ] || { echo "It isn't there yet. Run the same command again to go on."; exit 1; }
+    fi
+    go -a Userscripts; sleep 1; go -a Safari $SITE/spicetube.user.js
+    step "1 of 3. In Safari, open Settings > Extensions and tick Userscripts."
+    step "2 of 3. On the page full of code, click </> next to the address bar, allow access if Safari asks, then click the message to install."
+    go -a Safari https://music.youtube.com/
+    step "3 of 3. On YouTube Music, click </> again, choose Always Allow on This Website, and reload the page."
+  fi
+  go -a "$N" https://music.youtube.com/
+  echo; echo "Done. A flame button in the bottom left of YouTube Music opens Spicetube."
+  if [ "$1" = safari ]; then echo "To use your phone as a remote: press the phone button in the player bar, then Connect this Mac. Once is enough."; fi
+}
 main() {
   set -e
   local S="$HOME/Library/Application Support" H="$HOME/Library/Application Support/Spicetube" AGENT="$HOME/Library/LaunchAgents/app.spicetube.connect.plist" ME="gui/$(id -u)" URL=https://music.youtube.com/ T L B K N
@@ -17,8 +45,7 @@ main() {
     echo "Spicetube's files were removed. If it's still listed on your browser's extensions page, press Remove there."; exit
   fi
   # The browser asked for, else the one from last time, else the first one there is
-  for K in "$1" "$(cat "$H/browser" 2>/dev/null || true)" chrome edge brave vivaldi opera; do if has "$K"; then B=$K; break; fi; done
-  [ -n "$B" ] || { echo "Spicetube needs Chrome, Edge, Brave, Vivaldi or Opera. Install one of them and run this again. It can't run in Safari or Firefox yet."; exit 1; }
+  for K in "$1" "$(cat "$H/browser" 2>/dev/null || true)" chrome edge brave vivaldi opera firefox safari; do if has "$K"; then B=$K; break; fi; done
   N=$(name "$B")
   if [ -n "$1" ] && [ "$1" != "$B" ]; then echo "$(name "$1" | grep . || echo "$1") can't be used for Spicetube on this Mac, so it will use $N."; else echo "Spicetube will use $N."; fi
   T=$(mktemp -d); trap "rm -rf '$T'" EXIT
@@ -27,8 +54,10 @@ main() {
   ditto -x -k "$T/s.zip" "$T/new"
   [ -f "$T/new/extension/manifest.json" ] || { echo "The download is incomplete. Try again."; exit 1; }
   mkdir -p "$H" "$HOME/Library/LaunchAgents"
-  rm -rf "$H/extension"; mv "$T/new/extension" "$H/"; echo "$B" > "$H/browser"
-  if [ -f /Library/LaunchAgents/app.spicetube.connect.plist ]; then echo "Phone Sync's helper is already installed."
+  local BEFORE; BEFORE=$(cat "$H/browser" 2>/dev/null || true)
+  case "$B" in firefox|safari) ;; *) rm -rf "$H/extension"; mv "$T/new/extension" "$H/" ;; esac
+  if [ -f /Library/LaunchAgents/app.spicetube.connect.plist ]; then
+    [ "$B" = safari ] && [ "$(plutil -extract CFBundleShortVersionString raw "/Library/Application Support/Spicetube/Spicetube Connect.app/Contents/Info.plist" 2>/dev/null)" = 1.0 ] && echo "Your Phone Sync helper is too old for Safari. Get SpicetubeConnect.pkg from the website again." || echo "Phone Sync's helper is already installed."
   else
     launchctl bootout "$ME/app.spicetube.connect" 2>/dev/null && sleep 2 || true
     rm -rf "$H/Spicetube Connect.app"; mv "$T/new/Spicetube Connect.app" "$H/"
@@ -43,6 +72,8 @@ P
     launchctl bootstrap "$ME" "$AGENT" && echo "Phone Sync is ready." || echo "Phone Sync will be ready after your next login."
   fi
   [ -d "$HOME/Applications/Spicetube.app" ] && echo "You no longer need the Spicetube app in the Applications folder inside your home folder. You can move it to the Trash."
+  case "$B" in firefox|safari) script "$B" "$BEFORE"; echo "$B" > "$H/browser"; exit ;; esac
+  echo "$B" > "$H/browser"
   # The browser lists the folders of added extensions in its settings
   added() { grep -qsF "\"path\":\"$H/extension\"" "$S/$(data "$B")"/{,*/}{Secure\ ,}Preferences; }
   if added; then echo "Spicetube is updated. Opening YouTube Music…"
