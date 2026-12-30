@@ -314,7 +314,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
   <p>Still stuck? <a href="https://github.com/necromancer302323/spicetube/issues">Report a problem on GitHub</a>.</p>
   <div class="qs">
     <div><h3>Getting started</h3>
-      <details name="q"><summary>How do I download it?</summary><p>Press Download at the top. The page shows the steps for the computer and browser you’re using: you paste one command and sign in to Google once. It works with Chrome, Edge, Brave, Vivaldi and Opera. Safari and Firefox don’t work yet.</p></details>
+      <details name="q"><summary>How do I download it?</summary><p>Press Download at the top. The page shows the steps for the computer and browser you’re using: for most, you paste one command and sign in to Google once. It works with Chrome, Edge, Brave, Vivaldi, Opera and Firefox. Safari doesn’t work yet.</p></details>
       <details name="q"><summary>How do I open the Marketplace?</summary><p>Click the flame in the bottom left corner of YouTube Music, then Marketplace. Press Install on anything you like.</p></details>
       <details name="q"><summary>Is it safe for my account?</summary><p>Spicetube has no accounts, ads or analytics, and doesn’t read or store your password. Extensions can control the YouTube Music page while you’re signed in, so only add code from people you trust.</p></details>
       <details name="q"><summary>How do I remove it?</summary><p>If you added it to your own Chrome, remove it in <code>chrome://extensions</code>. If you used the command on Windows, uninstall it in Settings, Apps. On a Mac, run the command again with <code>-s uninstall</code> at the end.</p></details>
@@ -349,7 +349,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </div></section></main>
 
 <main id="get" hidden><section class="faq"><div class="wrap">
-  <h1 tabindex="-1">Download Spicetube</h1><p>Works with Chrome, Edge, Brave, Vivaldi and Opera, on Mac and Windows.</p>
+  <h1 tabindex="-1">Download Spicetube</h1><p>Works with Chrome, Edge, Brave, Vivaldi, Opera and Firefox, on Mac and Windows.</p>
   <div class="two">
     <!-- Install video: put <div class="video"><video src="install.mp4" poster="poster.jpg" controls playsinline></video></div> here -->
     <div class="box">
@@ -786,17 +786,19 @@ const names={chrome:'Chrome',edge:'Edge',brave:'Brave',vivaldi:'Vivaldi',opera:'
 let os=/Win/.test(navigator.platform)?'win':/Mac/.test(navigator.platform)?'mac':'linux',own=false,
  browser=/Firefox|FxiOS/.test(ua)?'firefox':/Edg/.test(ua)?'edge':/OPR\//.test(ua)?'opera':navigator.brave?'brave':/Chrome|CriOS/.test(ua)?'chrome':'safari';
 function way(){
-  const name=names[browser],runs=!/safari|firefox/.test(browser),cmd=os!=='linux'&&!own,pc={mac:'Mac',win:'Windows',linux:'Linux'}[os],release='https://github.com/necromancer302323/spicetube/releases/latest/download/';
-  $('for').textContent=phone?'Open this page on your computer':cmd||!runs?`${name} on ${pc}`:`Add it to your own ${name}`;
+  const name=names[browser],script=browser==='firefox',runs=browser!=='safari',cmd=os!=='linux'&&!own&&!script,pc={mac:'Mac',win:'Windows',linux:'Linux'}[os],release='https://github.com/necromancer302323/spicetube/releases/latest/download/';
+  $('for').textContent=phone?'Open this page on your computer':cmd||script||!runs?`${name} on ${pc}`:`Add it to your own ${name}`;
   $('cmd').hidden=$('copy').hidden=phone||!cmd;$('zip').hidden=phone||cmd||!runs;$('steps').hidden=phone||(!cmd&&!runs);
+  $('zip').lastChild.data=script?'Install Spicetube':'Download Spicetube.zip';$('zip').href=script?'spicetube.user.js':release+'Spicetube.zip';
   $('code').textContent=os==='win'?`${runs&&browser!=='chrome'?`$env:SPICETUBE_BROWSER='${browser}'; `:''}irm ${site}install.ps1 | iex`:`curl -fsSL ${site}install.sh | bash${runs&&browser!=='chrome'?` -s ${browser}`:''}`;
   $('steps').innerHTML=(cmd?[os==='win'?'Open PowerShell from the Start menu.':'Open Terminal from Spotlight (Cmd+Space).',`Paste the command and press ${os==='win'?'Enter':'Return'}.`,`Sign in to Google once, in the ${runs?name:'browser'} tab that opens.`]
+   :script?['Add <a href="https://addons.mozilla.org/firefox/addon/violentmonkey/" target="_blank" rel="noopener">Violentmonkey</a> to Firefox. It’s a free add-on that runs scripts on websites.','Press Install Spicetube below, then Install on the page that opens.','Open YouTube Music, or reload it.']
    :['Download Spicetube.zip below, unzip it and move the folder to Documents.',`Type <code>${browser}://extensions</code> in ${name}’s address bar and turn on Developer mode.`,'Click Load unpacked and choose the Spicetube folder.',/chrome|edge/.test(browser)?'Open Spicetube’s Details and turn on Allow User Scripts.':'Open Spicetube’s Details. If there is an Allow User Scripts switch, turn it on.','Reload YouTube Music.']).map(x=>`<li>${x}</li>`).join('');
   $('note').innerHTML=phone?'Spicetube runs on a Mac or Windows computer. Afterwards, Phone Sync lets this phone control it.'
    :!runs?(cmd?`Spicetube can’t run in ${name} yet. This command opens it in Chrome, Edge, Brave, Vivaldi or Opera, whichever you have. If you have none of them, install one first.`:`Spicetube can’t run in ${name} yet. Open this page in Chrome, Edge, Brave, Vivaldi or Opera.`)
    :cmd?`Afterwards, open Spicetube from ${os==='win'?'the Start menu':'Spotlight'}. Run the command again to update.`
-   :`This adds Spicetube to the ${name} you already use, so you stay signed in.${os==='linux'?'':` For Phone Sync, also get the <a href="${release}SpicetubeConnect.${os==='win'?'exe':'pkg'}">phone helper</a>. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How it works</a>`}`;
-  $('swap').hidden=phone||!runs||os==='linux';$('swap').textContent=own?'Use the one-command install instead':`Add it to your own ${name} by hand instead`;
+   :`This adds Spicetube to the ${name} you already use, so you stay signed in.${script?' It updates by itself.':''}${os==='linux'?'':` For Phone Sync, also get the <a href="${release}SpicetubeConnect.${os==='win'?'exe':'pkg'}">phone helper</a>. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How it works</a>`}`;
+  $('swap').hidden=phone||!runs||script||os==='linux';$('swap').textContent=own?'Use the one-command install instead':`Add it to your own ${name} by hand instead`;
   $('copy').textContent='Copy the command';$('os').value=os;$('browser').value=browser;
 }
 $('browser').innerHTML=Object.entries(names).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
