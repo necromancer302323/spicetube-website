@@ -22,26 +22,33 @@
     $exe = & $find $browser; $name, $null, $data = $browsers[$browser]
     if ($env:SPICETUBE_BROWSER -and $env:SPICETUBE_BROWSER -ne $browser) { Write-Host "$env:SPICETUBE_BROWSER can't be used for Spicetube on this computer, so it will use $name." } else { Write-Host "Spicetube will use $name." }
     New-Item -ItemType Directory $temp | Out-Null
-    Write-Host 'Downloading Spicetube...'
-    if ($env:SPICETUBE_ZIP) { Copy-Item $env:SPICETUBE_ZIP "$temp\s.zip" }
-    else { Invoke-WebRequest -UseBasicParsing 'https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Windows.zip' -OutFile "$temp\s.zip" }
-    Expand-Archive "$temp\s.zip" "$temp\new"
-    if (-not (Test-Path "$temp\new\extension\manifest.json")) { throw 'The download is incomplete. Try again.' }
-    if (Get-Process SpicetubeConnect -ErrorAction SilentlyContinue) { Stop-Process -Name SpicetubeConnect -Force; Start-Sleep 3 }
-    New-Item -ItemType Directory -Force $app | Out-Null
-    if ($browser -ne 'firefox') {
+    # All browsers share one folder and one phone helper. If another browser already brought the newest ones, there is nothing to download.
+    $version = { if (Test-Path "$folder\manifest.json") { (Get-Content -Raw "$folder\manifest.json" | ConvertFrom-Json).version } }
+    $have = & $version; $shared = $false
+    if ($have -and (Get-Process SpicetubeConnect -ErrorAction SilentlyContinue)) {
+      $new = try { if ("$((Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 'https://spicetube-website.vercel.app/spicetube.meta.js').Content)" -match '@version\s+([\d.]+)') { $Matches[1] } } catch { }
+      $shared = -not $new -or [version]$have -ge [version]$new
+    }
+    if ($shared) { Write-Host "Spicetube $have is already on this computer, so there's nothing to download." }
+    else {
+      Write-Host 'Downloading Spicetube...'
+      if ($env:SPICETUBE_ZIP) { Copy-Item $env:SPICETUBE_ZIP "$temp\s.zip" }
+      else { Invoke-WebRequest -UseBasicParsing 'https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Windows.zip' -OutFile "$temp\s.zip" }
+      Expand-Archive "$temp\s.zip" "$temp\new"
+      if (-not (Test-Path "$temp\new\extension\manifest.json")) { throw 'The download is incomplete. Try again.' }
+      if (Get-Process SpicetubeConnect -ErrorAction SilentlyContinue) { Stop-Process -Name SpicetubeConnect -Force; Start-Sleep 3 }
+      New-Item -ItemType Directory -Force $app | Out-Null
       if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
-      Move-Item "$temp\new\extension" $folder
+      Move-Item "$temp\new\extension" $folder # for Firefox too, so that adding another browser later is only the last steps
+      $env:SPICETUBE_QUIET = '1'
+      $setup = Start-Process "$temp\new\SpicetubeConnect.exe" -PassThru
+      $null = $setup.Handle; $setup.WaitForExit() # not -Wait, which also waits for the helper it starts. Without Handle there is no ExitCode.
+      Remove-Item Env:SPICETUBE_QUIET
+      if ($setup.ExitCode) { Write-Host "Windows or your antivirus blocked the Phone Sync helper. Everything else works without it." -ForegroundColor Yellow } else { Write-Host 'Phone Sync is ready.' }
     }
     Set-Content "$app\browser" $browser -Encoding ascii
     # Older versions opened as a program of their own
     Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Spicetube.lnk" -ErrorAction SilentlyContinue
-
-    $env:SPICETUBE_QUIET = '1'
-    $setup = Start-Process "$temp\new\SpicetubeConnect.exe" -PassThru
-    $null = $setup.Handle; $setup.WaitForExit() # not -Wait, which also waits for the helper it starts. Without Handle there is no ExitCode.
-    Remove-Item Env:SPICETUBE_QUIET
-    if ($setup.ExitCode) { Write-Host "Windows or your antivirus blocked the Phone Sync helper. Everything else works without it." -ForegroundColor Yellow } else { Write-Host 'Phone Sync is ready.' }
 
     # Firefox runs Spicetube as a script, inside a free add-on. It only accepts both from the person using it.
     if ($browser -eq 'firefox') {
@@ -58,7 +65,7 @@
     # The browser lists the folders of added extensions in its settings
     $path = '"path":"' + $folder.Replace('\', '\\') + '"'
     $added = { [bool](Get-ChildItem $data -Depth 1 -File -Filter '*Preferences' -ErrorAction SilentlyContinue | Where-Object { Select-String -LiteralPath $_.FullName -SimpleMatch $path -Quiet -ErrorAction SilentlyContinue }) }
-    if (& $added) { Write-Host 'Spicetube is updated. Opening YouTube Music...' }
+    if (& $added) { Write-Host "Spicetube is $(if ($shared) { "already in $name and up to date" } else { 'updated' }). Opening YouTube Music..." }
     else {
       $extensions = if ($browser -eq 'edge') { 'edge://extensions' } else { 'chrome://extensions' }
       try {

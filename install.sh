@@ -52,9 +52,11 @@ script() {
   echo; echo "Done. A flame button in the bottom left of YouTube Music opens Spicetube."
   if [ "$1" = safari ]; then echo "To use your phone as a remote: press the phone button in the player bar, then Connect this Mac. Once is enough."; fi
 }
+# The version in a Spicetube folder
+version() { sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$1/manifest.json" 2>/dev/null | head -1; }
 main() {
   set -e
-  local S="$HOME/Library/Application Support" H="$HOME/Library/Application Support/Spicetube" AGENT="$HOME/Library/LaunchAgents/app.spicetube.connect.plist" ME="gui/$(id -u)" URL=https://music.youtube.com/ T L B K N
+  local S="$HOME/Library/Application Support" H="$HOME/Library/Application Support/Spicetube" AGENT="$HOME/Library/LaunchAgents/app.spicetube.connect.plist" ME="gui/$(id -u)" URL=https://music.youtube.com/ T L B K N HAVE NEW FRESH SHARED
   [ "$(uname)" = Darwin ] || { echo "This installer is for Mac."; exit 1; }
   if [ "$1" = uninstall ]; then
     for K in "$H"/Profile*/SingletonLock; do L=$(readlink "$K" || true); if [ -n "$L" ] && kill "${L##*-}" 2>/dev/null; then sleep 3; fi; done # the app that older versions installed
@@ -68,23 +70,32 @@ main() {
     echo "Spicetube's files were removed. If it's still listed on your browser's extensions page, press Remove there."; exit
   fi
   local LAST BEFORE; LAST=$(cat "$H/browser" 2>/dev/null || true); BEFORE=$LAST
-  if [ "$1" = update ]; then shift; [ -f "$H/browser" ] || { echo "Spicetube isn't installed yet, so this installs it."; }
+  if [ "$1" = update ]; then shift; FRESH=1; [ -f "$H/browser" ] || { echo "Spicetube isn't installed yet, so this installs it."; }
   else case "$LAST" in firefox|safari) LAST= ;; esac; fi # without a name, the command is the one for Chrome and its relatives
   # The browser asked for, else the one from last time, else the first one there is
   for K in "$1" "$LAST" chrome edge brave vivaldi opera firefox safari; do if has "$K"; then B=$K; break; fi; done
   N=$(name "$B")
   if [ -n "$1" ] && [ "$1" != "$B" ]; then echo "$(name "$1" | grep . || echo "$1") can't be used for Spicetube on this Mac, so it will use $N."; else echo "Spicetube will use $N."; fi
   T=$(mktemp -d); trap "rm -rf '$T'" EXIT
+  # All browsers share one folder and one phone helper. If another browser already brought the newest ones, there is nothing to download.
+  HAVE=$(version "$H/extension")
+  if [ -z "$FRESH" ] && [ -n "$HAVE" ] && launchctl print "$ME/app.spicetube.connect" >/dev/null 2>&1; then
+    NEW=$(get -sS -m 20 https://spicetube-website.vercel.app/spicetube.meta.js 2>/dev/null | sed -n 's/.*@version  *//p')
+    [ "$(printf '%s\n' "$NEW" "$HAVE" | sort -V | tail -1)" = "$HAVE" ] && SHARED=1
+  fi
+  if [ -n "$SHARED" ]; then echo "Spicetube $HAVE is already on this Mac, so there's nothing to download."
+  else
   echo "Downloading Spicetube…"
   # From the website first: some networks take over a minute to reach GitHub's download servers
   get --progress-bar "${SPICETUBE_ZIP:-https://spicetube-website.vercel.app/Spicetube-Mac.zip}" -o "$T/s.zip" || get --connect-timeout 90 --speed-time 90 --progress-bar https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip -o "$T/s.zip"
   ditto -x -k "$T/s.zip" "$T/new"
   [ -f "$T/new/extension/manifest.json" ] || { echo "The download is incomplete. Try again."; exit 1; }
   mkdir -p "$H" "$HOME/Library/LaunchAgents"
-  case "$B" in firefox|safari) [ -d "$H/extension" ] ;; esac && { rm -rf "$H/extension"; mv "$T/new/extension" "$H/"; } || true
+  rm -rf "$H/extension"; mv "$T/new/extension" "$H/" # for Safari and Firefox too, so that adding another browser later is only the last steps
+  fi
   if [ -f /Library/LaunchAgents/app.spicetube.connect.plist ]; then
     [ "$B" = safari ] && [ "$(plutil -extract CFBundleShortVersionString raw "/Library/Application Support/Spicetube/Spicetube Connect.app/Contents/Info.plist" 2>/dev/null)" = 1.0 ] && echo "Your Phone Sync helper is too old for Safari. Get SpicetubeConnect.pkg from the website again." || echo "Phone Sync's helper is already installed."
-  else
+  elif [ -z "$SHARED" ]; then
     launchctl bootout "$ME/app.spicetube.connect" 2>/dev/null && sleep 2 || true
     rm -rf "$H/Spicetube Connect.app"; mv "$T/new/Spicetube Connect.app" "$H/"
     cat > "$AGENT" <<P
@@ -98,12 +109,12 @@ P
     launchctl bootstrap "$ME" "$AGENT" && echo "Phone Sync is ready." || echo "Phone Sync will be ready after your next login."
   fi
   [ -d "$HOME/Applications/Spicetube.app" ] && echo "You no longer need the Spicetube app in the Applications folder inside your home folder. You can move it to the Trash."
-  if [ "$B" != safari ] && [ -d /Applications/Userscripts.app ] && [ -f "$(scripts)/Spicetube.user.js" ] && put "$T"; then echo "Spicetube in Safari is updated too. There, click </> on YouTube Music once, then reload the page."; fi
+  if [ -z "$SHARED" ] && [ "$B" != safari ] && [ -d /Applications/Userscripts.app ] && [ -f "$(scripts)/Spicetube.user.js" ] && put "$T"; then echo "Spicetube in Safari is updated too. There, click </> on YouTube Music once, then reload the page."; fi
   case "$B" in firefox|safari) script "$B" "$BEFORE" "$T"; echo "$B" > "$H/browser"; exit ;; esac
   echo "$B" > "$H/browser"
   # The browser lists the folders of added extensions in its settings
   added() { grep -qsF "\"path\":\"$H/extension\"" "$S/$(data "$B")"/{,*/}{Secure\ ,}Preferences; }
-  if added; then echo "Spicetube is updated. Opening YouTube Music…"
+  if added; then echo "Spicetube is $([ -n "$SHARED" ] && echo "already in $N and up to date" || echo updated). Opening YouTube Music…"
   else
     # A browser only accepts an extension from outside its store from the person using it, so these two steps can't be done here
     osascript -e "tell application \"$N\"" -e activate -e "if (count windows) = 0 then make new window" -e 'tell window 1 to make new tab with properties {URL:"chrome://extensions/"}' -e 'end tell' >/dev/null 2>&1 || echo "Open $N and type this in its address bar: chrome://extensions"
