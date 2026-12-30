@@ -6,7 +6,7 @@ A plain static site. No build step and nothing to install.
 - `themes/`: screenshots of YouTube Music with each theme: `name.webp` (large) and `name-960.webp` (for the cards)
 - `privacy.html`: the privacy policy
 - `install.sh`, `install.ps1`: the one-command installers
-- `spicetube.user.js`, `spicetube.meta.js`: Spicetube for Firefox, built by `install/userscript.mjs` in the spicetube repo
+- `spicetube.user.js`, `spicetube.meta.js`: Spicetube for Firefox and Safari, built by `install/userscript.mjs` in the spicetube repo
 - `favicon.svg`: the tab icon
 
 ## Run it
