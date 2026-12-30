@@ -2,6 +2,7 @@
 # Adds Spicetube to the browser you already use on this Mac, and sets up the Phone Sync helper. No app and no password needed. Run it again to update.
 #   curl -fsSL https://spicetube-website.vercel.app/install.sh | bash
 # In a browser of your choice (chrome, edge, brave, vivaldi, opera, firefox or safari):  … | bash -s safari
+# To update, whichever browser it is in:  … | bash -s update   (the command you installed with does the same)
 # To remove it:  curl -fsSL https://spicetube-website.vercel.app/install.sh | bash -s uninstall
 name() { case "$1" in chrome) echo "Google Chrome" ;; edge) echo "Microsoft Edge" ;; brave) echo "Brave Browser" ;; vivaldi) echo Vivaldi ;; opera) echo Opera ;; firefox) echo Firefox ;; safari) echo Safari ;; esac; }
 data() { case "$1" in chrome) echo Google/Chrome ;; edge) echo "Microsoft Edge" ;; brave) echo BraveSoftware/Brave-Browser ;; vivaldi) echo Vivaldi ;; opera) echo com.operasoftware.Opera ;; esac; }
@@ -19,7 +20,8 @@ put() {
 # Safari and Firefox run Spicetube as a script, inside a free add-on. They only accept that from the person using them, so this opens each place and waits.
 script() {
   local N SITE=https://spicetube-website.vercel.app K; N=$(name "$1")
-  if [ "$1" = "$2" ] && { [ "$1" = firefox ] || { [ -f "$(scripts)/Spicetube.user.js" ] && put "$3"; }; }; then
+  # Already there: only the newest files, no steps
+  if { [ "$1" = firefox ] && [ "$2" = firefox ]; } || { [ "$1" = safari ] && [ -d /Applications/Userscripts.app ] && [ -f "$(scripts)/Spicetube.user.js" ] && put "$3"; }; then
     [ "$1" = firefox ] && echo "Spicetube updates itself in Firefox." || echo "Spicetube is updated. On YouTube Music, click </> next to the address bar once, then reload the page."
     go -a "$N" https://music.youtube.com/; return
   fi
@@ -55,10 +57,11 @@ main() {
   if [ "$1" = uninstall ]; then
     for K in "$H"/Profile*/SingletonLock; do L=$(readlink "$K" || true); if [ -n "$L" ] && kill "${L##*-}" 2>/dev/null; then sleep 3; fi; done # the app that older versions installed
     [ -f "$AGENT" ] && launchctl bootout "$ME/app.spicetube.connect" 2>/dev/null || true
-    [ "$(cat "$H/browser" 2>/dev/null)" = safari ] && { rm -f "$(scripts)/Spicetube.user.js" 2>/dev/null || echo "Remove Spicetube under </> in Safari yourself."; } || true
+    [ -f "$(scripts)/Spicetube.user.js" ] && { rm -f "$(scripts)/Spicetube.user.js" 2>/dev/null || echo "Remove Spicetube under </> in Safari yourself."; } || true
     rm -rf "$AGENT" "$HOME/Applications/Spicetube.app" "$H"
     echo "Spicetube's files were removed. If it's still listed on your browser's extensions page, press Remove there."; exit
   fi
+  if [ "$1" = update ]; then shift; [ -f "$H/browser" ] || { echo "Spicetube isn't installed yet, so this installs it."; }; fi
   # The browser asked for, else the one from last time, else the first one there is
   for K in "$1" "$(cat "$H/browser" 2>/dev/null || true)" chrome edge brave vivaldi opera firefox safari; do if has "$K"; then B=$K; break; fi; done
   N=$(name "$B")
