@@ -6,29 +6,43 @@
 name() { case "$1" in chrome) echo "Google Chrome" ;; edge) echo "Microsoft Edge" ;; brave) echo "Brave Browser" ;; vivaldi) echo Vivaldi ;; opera) echo Opera ;; firefox) echo Firefox ;; safari) echo Safari ;; esac; }
 data() { case "$1" in chrome) echo Google/Chrome ;; edge) echo "Microsoft Edge" ;; brave) echo BraveSoftware/Brave-Browser ;; vivaldi) echo Vivaldi ;; opera) echo com.operasoftware.Opera ;; esac; }
 has() { local N; N=$(name "$1"); [ -n "$N" ] && { [ -d "/Applications/$N.app" ] || [ -d "$HOME/Applications/$N.app" ]; }; }
-go() { [ -n "$SPICETUBE_NO_OPEN" ] || open "$@"; }
+go() { [ -n "$SPICETUBE_NO_OPEN" ] || open "$@"; } # fails if the program isn't there
 step() { echo; echo "$1"; [ -n "$SPICETUBE_NO_OPEN" ] || { printf "Press Return when that's done. "; read -r _ < /dev/tty; }; }
-# Safari and Firefox run Spicetube as a script, inside a free add-on. They only accept both from the person using them, so this opens each place and waits.
+# Puts Spicetube into the folder where the Userscripts app keeps its scripts. macOS may ask whether Terminal may access data from other apps.
+scripts() { echo "$HOME/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts"; }
+put() {
+  local D K; D=$(scripts)
+  curl -fsSL "${SPICETUBE_SCRIPT:-https://spicetube-website.vercel.app/spicetube.user.js}" -o "$1/s.js" && grep -q "^// @name  *Spicetube" "$1/s.js" || return 1
+  for K in $(seq 20); do if [ -d "${D%/scripts}" ]; then break; fi; sleep 1; done
+  [ -d "${D%/scripts}" ] && mkdir -p "$D" 2>/dev/null && cp "$1/s.js" "$D/Spicetube.user.js" 2>/dev/null
+}
+# Safari and Firefox run Spicetube as a script, inside a free add-on. They only accept that from the person using them, so this opens each place and waits.
 script() {
   local N SITE=https://spicetube-website.vercel.app K; N=$(name "$1")
-  if [ "$1" = "$2" ]; then [ "$1" = firefox ] && echo "Spicetube updates itself in Firefox." || echo "The helper is up to date. To update Spicetube itself, click </> next to the address bar on YouTube Music."; go -a "$N" https://music.youtube.com/; return; fi
+  if [ "$1" = "$2" ] && { [ "$1" = firefox ] || { [ -f "$(scripts)/Spicetube.user.js" ] && put "$3"; }; }; then
+    [ "$1" = firefox ] && echo "Spicetube updates itself in Firefox." || echo "Spicetube is updated. On YouTube Music, click </> next to the address bar once, then reload the page."
+    go -a "$N" https://music.youtube.com/; return
+  fi
   if [ "$1" = firefox ]; then
     go -a Firefox https://addons.mozilla.org/firefox/addon/violentmonkey/
     step "1 of 2. In Firefox, press \"Add to Firefox\". Violentmonkey is a free add-on that runs scripts on websites."
     go -a Firefox $SITE/spicetube.user.js
     step "2 of 2. Press Install on the page that opened."
   else
-    if [ ! -d /Applications/Userscripts.app ]; then
-      go "macappstore://apps.apple.com/app/id1463298887"
-      echo; echo "Get Userscripts in the App Store window. It's a free app that runs scripts on websites. Waiting for it…"
-      for K in $(seq 900); do if [ -d /Applications/Userscripts.app ] || [ -n "$SPICETUBE_NO_OPEN" ]; then break; fi; sleep 1; done
-      [ -d /Applications/Userscripts.app ] || [ -n "$SPICETUBE_NO_OPEN" ] || { echo "It isn't there yet. Run the same command again to go on."; exit 1; }
+    # Its folder is there as soon as the download starts, so only opening it shows that it's ready
+    until go -g -a Userscripts 2>/dev/null; do
+      open "macappstore://apps.apple.com/app/id1463298887" || true
+      step "1 of 3. In the App Store window, press Get and wait until the button says Open. Userscripts is a free app that runs scripts on websites."
+      go -g -a Userscripts 2>/dev/null || { echo "Userscripts isn't installed yet."; sleep 2; }
+    done
+    sleep 1; go -a Safari https://music.youtube.com/
+    step "2 of 3. In Safari, open Settings > Extensions and tick Userscripts."
+    if put "$3"; then echo "Spicetube is added to Userscripts."
+    else
+      go -a Safari $SITE/spicetube.user.js
+      step "Spicetube couldn't be added by itself. On the page full of code, click </> next to the address bar, allow access if Safari asks, then click the message to install."
     fi
-    go -a Userscripts; sleep 1; go -a Safari $SITE/spicetube.user.js
-    step "1 of 3. In Safari, open Settings > Extensions and tick Userscripts."
-    step "2 of 3. On the page full of code, click </> next to the address bar, allow access if Safari asks, then click the message to install."
-    go -a Safari https://music.youtube.com/
-    step "3 of 3. On YouTube Music, click </> again, choose Always Allow on This Website, and reload the page."
+    step "3 of 3. On YouTube Music, click </> next to the address bar, choose Always Allow on This Website, and reload the page."
   fi
   go -a "$N" https://music.youtube.com/
   echo; echo "Done. A flame button in the bottom left of YouTube Music opens Spicetube."
@@ -41,6 +55,7 @@ main() {
   if [ "$1" = uninstall ]; then
     for K in "$H"/Profile*/SingletonLock; do L=$(readlink "$K" || true); if [ -n "$L" ] && kill "${L##*-}" 2>/dev/null; then sleep 3; fi; done # the app that older versions installed
     [ -f "$AGENT" ] && launchctl bootout "$ME/app.spicetube.connect" 2>/dev/null || true
+    [ "$(cat "$H/browser" 2>/dev/null)" = safari ] && { rm -f "$(scripts)/Spicetube.user.js" 2>/dev/null || echo "Remove Spicetube under </> in Safari yourself."; } || true
     rm -rf "$AGENT" "$HOME/Applications/Spicetube.app" "$H"
     echo "Spicetube's files were removed. If it's still listed on your browser's extensions page, press Remove there."; exit
   fi
@@ -72,7 +87,7 @@ P
     launchctl bootstrap "$ME" "$AGENT" && echo "Phone Sync is ready." || echo "Phone Sync will be ready after your next login."
   fi
   [ -d "$HOME/Applications/Spicetube.app" ] && echo "You no longer need the Spicetube app in the Applications folder inside your home folder. You can move it to the Trash."
-  case "$B" in firefox|safari) script "$B" "$BEFORE"; echo "$B" > "$H/browser"; exit ;; esac
+  case "$B" in firefox|safari) script "$B" "$BEFORE" "$T"; echo "$B" > "$H/browser"; exit ;; esac
   echo "$B" > "$H/browser"
   # The browser lists the folders of added extensions in its settings
   added() { grep -qsF "\"path\":\"$H/extension\"" "$S/$(data "$B")"/{,*/}{Secure\ ,}Preferences; }
