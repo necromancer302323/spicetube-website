@@ -56,7 +56,11 @@ main() {
   [ "$(uname)" = Darwin ] || { echo "This installer is for Mac."; exit 1; }
   if [ "$1" = uninstall ]; then
     for K in "$H"/Profile*/SingletonLock; do L=$(readlink "$K" || true); if [ -n "$L" ] && kill "${L##*-}" 2>/dev/null; then sleep 3; fi; done # the app that older versions installed
-    [ -f "$AGENT" ] && launchctl bootout "$ME/app.spicetube.connect" 2>/dev/null || true
+    launchctl bootout "$ME/app.spicetube.connect" 2>/dev/null || true
+    if [ -f /Library/LaunchAgents/app.spicetube.connect.plist ]; then # from SpicetubeConnect.pkg
+      echo "The phone helper was installed for everyone on this Mac, so removing it needs your Mac's password."
+      sudo rm -rf /Library/LaunchAgents/app.spicetube.connect.plist "/Library/Application Support/Spicetube" || echo "The phone helper is still there."
+    fi
     [ -f "$(scripts)/Spicetube.user.js" ] && { rm -f "$(scripts)/Spicetube.user.js" 2>/dev/null || echo "Remove Spicetube under </> in Safari yourself."; } || true
     rm -rf "$AGENT" "$HOME/Applications/Spicetube.app" "$H"
     echo "Spicetube's files were removed. If it's still listed on your browser's extensions page, press Remove there."; exit
