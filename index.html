@@ -2,131 +2,776 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Spicetube</title>
-<meta name="description" content="Spicetube adds a marketplace of themes and add-ons to YouTube Music. Change the whole look, switch on synced lyrics or an equalizer, or make your own.">
+<title>Spicetube: the extension library for YouTube Music</title>
+<meta name="description" content="A free extension library for YouTube Music. Add synced lyrics, an equalizer, new themes and more, on Mac and Windows.">
 <meta property="og:title" content="Spicetube">
-<meta property="og:description" content="Themes and add-ons for YouTube Music.">
+<meta property="og:description" content="The extension library for YouTube Music.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#030303">
+<meta name="theme-color" content="#ffebe7">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--glow:58vw 52svh at 84% 48svh;--rose:#e00000;--ink:#160706;--soft:#5e4340;--line:#efc8c2;--card:#fff;--app:#050505;--gold:#ff3a30;--hot:linear-gradient(95deg,#ff0000 20%,#c40000);--nav:68px;--foot:58px;--ease:cubic-bezier(.34,1.45,.64,1)}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff5f3;scroll-padding-top:var(--nav);overflow-anchor:none}
+body{margin:0;color-scheme:light;background:radial-gradient(var(--glow),#ff0000a6,#ff0a008c 30%,#ff1f1050 58%,#ff3a2a1c 80%,#ff3a2a00),linear-gradient(#ffebe7,#fff5f3 1100px);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.brand{font-family:Gabarito,"Instrument Sans",system-ui,sans-serif;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,4.3vw,58px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(30px,3.2vw,42px);font-weight:800;letter-spacing:-.015em}
+h1:focus{outline:0}
+.yt{background:var(--hot);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:calc(1160px + 2*max(4vw,18px));margin:0 auto;padding-inline:max(4vw,18px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 24px;border-radius:25px;background:linear-gradient(95deg,#e60000,#c80000);color:#fff;font-weight:600;text-decoration:none;transition:transform .2s var(--ease)}
+.btn:hover{transform:scale(1.04)}.btn:active{transform:scale(.97)}
+svg.i{width:1.25em;height:1.25em;fill:currentColor;flex:none}
+
+/* the bar stays on top */
+header{position:sticky;top:0;z-index:20;transition:background .3s}header.sc{background:#fff1eef5}header.th{background:none;color:var(--on)}header.th .brand svg{fill:currentColor}header.th .btn{background:var(--on);color:var(--field)}
+header .wrap{height:var(--nav);display:flex;align-items:center;gap:26px}
+.brand{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800;text-decoration:none;margin-right:auto}
+.brand svg{width:30px;height:30px;fill:var(--rose);transform-origin:50% 90%}
+.brand:hover svg{animation:flick .7s infinite}
+header button{min-height:44px;font-weight:600}header button:hover{text-decoration:underline;text-underline-offset:5px}
+header .btn{min-height:44px;padding:0 20px}
+
+/* each part fills the screen under the bar */
+section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;padding-block:20px}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,4vw,60px);align-items:center}
+.hero p.say{font-size:18px;color:var(--soft);margin:16px 0 26px;max-width:36ch}
+.acts{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.acts .go{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.how{list-style:none;margin:16px 0 0;padding:0;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;font-weight:500}
+.how li{padding:5px 12px;border-radius:16px;transition:background .3s,color .3s}.how .on{background:var(--ink);color:#fff}
+
+/* the app */
+.app{container-type:inline-size;position:relative;color:#fff;background:var(--app);border-radius:18px;overflow:hidden;box-shadow:0 0 0 7px #ffffff80,0 26px 60px #a0000059;font:500 13px/1.35 Roboto,"Instrument Sans",sans-serif}
+.in{display:grid;grid-template:52px minmax(0,1fr) 60px/168px minmax(0,1fr);height:clamp(380px,min(38vw,100svh - 200px),500px)}
+.tb{grid-column:1/-1;display:flex;align-items:center;padding-right:16px}.tb b{width:168px;padding-left:20px;font:800 18px Gabarito,sans-serif;flex:none}
+.tb i{font-style:normal;display:flex;gap:10px;align-items:center;height:34px;width:min(320px,100%);padding:0 14px;border-radius:17px;background:#ffffff1c;color:#aaa}
+.side{padding:6px 8px}
+.side span{display:flex;gap:16px;align-items:center;padding:10px 12px;border-radius:10px}.side .on{background:#ffffff1f}
+.side small{display:block;color:#aaa;font-size:13px;padding:8px 12px}
+.side hr{border:0;border-top:1px solid #ffffff1f;margin:8px 12px}
+.view{overflow:hidden;padding:8px 20px;position:relative}
+.view>*{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.view h4{font-size:21px;font-weight:700;margin:0 0 12px}
+.chips{display:flex;gap:8px;margin-bottom:18px;overflow:hidden}.chips span{flex:none;padding:6px 12px;border-radius:15px;background:#ffffff1f}
+.cov{display:block;aspect-ratio:1;border-radius:10px;background:var(--c);position:relative;overflow:hidden;flex:none}
+.cov::after{content:"";position:absolute;inset:var(--s);background:var(--d);border-radius:var(--r)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.row b,.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}.row b{margin-top:8px}.row small{color:#aaa;font-size:13px}
+.mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mk>div{background:#ffffff14;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:5px}
+.mk b{font-size:15px}.mk p{color:#aaa;flex:1}.mk button{align-self:flex-end;background:#fff;color:#000;border-radius:16px;min-height:30px;padding:0 14px;transition:background .25s,color .25s}.mk .got{background:#ffffff2b;color:#fff}
+.ly{position:absolute;inset:0 0 0;background:radial-gradient(circle at 25% 30%,#8d4632,#2c1416 78%);display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:7%;padding:0 7%}
+.ly p{font:700 clamp(16px,3.2cqw,23px)/1.25 Gabarito,sans-serif;padding:6px 0;opacity:.38;transition:opacity .4s,transform .4s;transform-origin:left}.ly .on{opacity:1;transform:scale(1.06)}
+.bar{grid-column:1/-1;background:#212121;display:flex;align-items:center;gap:8px;padding:0 14px;position:relative}
+.bar::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:#ff0000;transform-origin:left;transform:scaleX(.3);animation:prog 40s linear infinite}.bar.off::before{animation-play-state:paused}
+@keyframes prog{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
+.bar .cov{width:38px;border-radius:6px;margin-left:8px}.bar div{margin-right:auto;padding-left:4px}.bar small{display:block;color:#aaa;font-size:13px}
+.bar button{display:grid;place-items:center;width:40px;height:44px;border-radius:50%}.bar svg.i{width:22px;height:22px}
+#lyb{animation:popin .45s var(--ease)}#lyb.on{color:#ff5a4d}
+@keyframes popin{from{opacity:0;transform:scale(0)}}
+.flame{position:absolute;left:14px;bottom:72px;width:48px;height:48px;border-radius:50%;background:#282828;display:grid;place-items:center;color:#ff0000;transition:scale .2s var(--ease)}
+.flame svg{width:27px;height:27px;fill:currentColor;transform-origin:50% 90%}
+.flame:is(:hover,[aria-expanded=true]){scale:1.12}.flame:is(:hover,[aria-expanded=true]) svg{animation:flick .7s infinite}
+@keyframes flick{25%{transform:scale(1.08,.94) rotate(-4deg)}50%{transform:scale(.94,1.12) rotate(3deg)}75%{transform:scale(1.05,.97) rotate(-2deg)}}
+.pop{position:absolute;left:64px;bottom:122px;width:196px;background:#282828;border-radius:14px;padding:6px;box-shadow:0 8px 32px #000a;transform-origin:bottom left;animation:open .22s var(--ease)}
+@keyframes open{from{opacity:0;transform:scale(.6)}}
+.pop button{display:flex;gap:12px;align-items:center;width:100%;min-height:40px;padding:0 12px;border-radius:9px;text-align:left}.pop button:is(:hover,.hot){background:#ffffff1f}
+.cur{position:absolute;left:0;top:0;width:24px;height:24px;pointer-events:none;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .3s;fill:#fff;stroke:#2c171b;stroke-width:1.5}
+.cur.tap path{animation:tap .3s}@keyframes tap{50%{transform:scale(.72)}}
+@container (max-width:560px){
+ .in{grid-template-columns:62px minmax(0,1fr)}.tb b{width:auto;margin-right:16px}.side{padding:4px}.side em,.side small,.side hr{display:none}.side span{justify-content:center}
+ .view{padding:6px 14px}.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.row>:nth-child(4){display:none}.mk p{display:none}.mk>div{padding:12px}.mk{gap:8px}.flame{left:7px}.pop{left:56px}
+}
+.side em{font-style:normal}
+
+/* extensions: heading and grid share one screen */
+.ext .wrap{display:flex;flex-direction:column;gap:20px;height:calc(100svh - var(--nav) - 40px);min-height:590px;max-height:800px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:6px 40px;flex-wrap:wrap}.head p{color:var(--soft)}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:opacity .35s,transform .5s var(--ease)}
+.card.pre{opacity:0;transform:translateY(40px) scale(.8)}
+.card:hover{transform:translateY(-4px)}
+.card>div:last-child{padding:11px 18px 13px}.card h3{font-size:18px;font-weight:700}.card p{font-size:15px;line-height:1.35;color:var(--soft);margin-top:3px}
+.pic{flex:1;position:relative;overflow:hidden;display:grid;place-items:center;background:var(--app);color:#fff;font:500 13px/1.3 "Instrument Sans",sans-serif;--o:0s}
+.pic small{color:#bbb;font-size:13px;display:block}
+/* the pictures only move while this part is on screen */
+.ext:not(.live) *,.ext:not(.live) *::before,.ext:not(.live) *::after{animation-play-state:paused!important}
+.a-ly{height:78px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 35% 65%,transparent);mask:linear-gradient(transparent,#000 35% 65%,transparent)}
+.a-ly div{animation:roll 8s infinite cubic-bezier(.5,0,.2,1)}.a-ly span{display:block;height:26px;line-height:26px;text-align:center;font:700 17px/26px Gabarito;white-space:nowrap}
+@keyframes roll{0%,18%{transform:none}25%,43%{transform:translateY(-26px)}50%,68%{transform:translateY(-52px)}75%,93%{transform:translateY(-78px)}100%{transform:translateY(-104px)}}
+.a-eq{display:flex;gap:18px;height:66%}.a-eq i{width:5px;border-radius:3px;background:#484848;position:relative}.a-eq i::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--gold) 7px,transparent 7.6px) 50% 0/16px 16px no-repeat;width:16px;left:-5.5px;animation:knob 3.4s var(--w) infinite alternate ease-in-out}
+@keyframes knob{0%{transform:translateY(8%)}30%{transform:translateY(62%)}60%{transform:translateY(24%)}100%{transform:translateY(74%)}}
+.a-mini{display:grid;grid-template-columns:46px auto;gap:11px;align-items:center;background:#2a2a2a;border-radius:13px;padding:10px 16px 10px 10px;animation:slide 6s infinite var(--ease)}.a-mini .cov{border-radius:7px}
+.a-mini u{display:block;height:3px;border-radius:2px;background:#4d4d4d;margin-top:6px;overflow:hidden}.a-mini u::after{content:"";display:block;height:100%;background:var(--gold);transform-origin:left;animation:fill 6s linear infinite}
+@keyframes slide{0%{transform:translate(110px,70px) scale(.6);opacity:0}14%,88%{transform:none;opacity:1}100%{transform:translate(110px,70px) scale(.6);opacity:0}}
+@keyframes fill{from{transform:scaleX(0)}}
+.a-qs{width:min(210px,88%);background:#2a2a2a;border-radius:13px;padding:6px}.a-qs b{display:block;padding:4px 10px 7px;font-weight:500}.a-qs b span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;border-right:2px solid var(--gold);width:7em;animation:type 5s steps(14) infinite}
+@keyframes type{0%,8%{width:0}45%,100%{width:7em}}
+.a-qs>div{display:flex;gap:9px;align-items:center;background:#404040;border-radius:8px;padding:5px 9px;animation:hit 5s infinite}.a-qs .cov{width:24px;border-radius:5px}
+@keyframes hit{0%,46%{opacity:0;transform:translateY(8px)}54%,95%{opacity:1;transform:none}100%{opacity:0}}
+.a-rec{height:84%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffffff14,transparent 12% 40%,#ffffff1f 50%,transparent 62%),repeating-radial-gradient(circle,#050304 0 3px,#262626 3px 5px);display:grid;place-items:center;animation:spin 5s linear infinite}.a-rec .cov{width:46%;border-radius:50%}
+@keyframes spin{to{transform:rotate(1turn)}}
+.a-dy{position:absolute;inset:0;display:grid;place-items:center;opacity:0;animation:swap 9s calc(var(--k)*3s - 9s) infinite}.a-dy .cov{height:58%;box-shadow:0 10px 24px #0005}
+@keyframes swap{0%{opacity:0}8%,33%{opacity:1}41%,100%{opacity:0}}
+.a-sl{display:flex;align-items:center;gap:16px}.a-sl svg{width:70px;height:70px;transform:rotate(-90deg)}.a-sl circle{fill:none;stroke:#484848;stroke-width:7}.a-sl circle+circle{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:151;animation:drain 7s linear infinite}@keyframes drain{to{stroke-dashoffset:151}}
+.a-sl b{font:700 17px Gabarito;display:block}.a-sl div{animation:fade 7s linear infinite}@keyframes fade{70%{opacity:1}100%{opacity:.25}}
+.a-st{display:flex;gap:12px;height:68%;align-items:flex-end}.a-st i{width:20px;height:var(--h);border-radius:5px 5px 0 0;background:var(--b);transform-origin:bottom;animation:rise 5s var(--w) infinite var(--ease)}
+@keyframes rise{0%{transform:scaleY(0)}18%,88%{transform:none}100%{transform:scaleY(0)}}
+.a-fo{width:166px;display:grid;gap:5px}.a-fo span{display:flex;gap:9px;align-items:center;padding:5px 11px;border-radius:8px;background:#2a2a2a}.a-fo svg{color:var(--gold)}.a-fo span+span{animation:drop 6s var(--w) infinite var(--ease)}
+@keyframes drop{0%,8%{transform:translateX(60px) rotate(5deg);opacity:0}20%,88%{transform:translateX(16px);opacity:1}100%{transform:translateX(16px);opacity:0}}
+
+/* themes: a bubble grows until it fills the screen, then each new theme grows out of the record */
+#themes{display:block;padding:0;height:660svh}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;color:var(--on);--cx:27vw;--cy:calc(50svh + 26px);--d:min(74svh,46vw)}
+.bub{position:absolute;left:var(--cx);top:var(--cy);width:250vmax;height:250vmax;margin:-125vmax 0 0 -125vmax;border-radius:50%;transform:scale(0);overflow:hidden}
+.bub i{position:absolute;inset:0;border-radius:50%;transform:scale(0)}
+.intro{position:absolute;left:52vw;right:4vw;top:var(--cy);transform:translateY(-50%);color:var(--ink)}.intro p{color:var(--soft);font-size:18px;margin-top:10px}
+.disc{position:absolute;left:var(--cx);top:var(--cy);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 6%,#ffffff2e 11%,#fff0 17% 48%,#ffffff24 56%,#fff0 63%),radial-gradient(circle,#0000 0 66%,#111 66.5% 68%,#0000 68.5%),repeating-radial-gradient(circle,#0c0c0c 0 3px,#1d1d1d 3px 6px);box-shadow:0 30px 70px #0006;display:grid;place-items:center}
+.lab{width:38%;aspect-ratio:1;border-radius:50%;background:var(--m);color:var(--t);position:relative;animation:spin 9s linear infinite;transition:background .4s,color .4s}.stage.off .lab{animation-play-state:paused}
+.lab svg{width:100%;height:100%;display:block;font:700 12px Gabarito,sans-serif}
+.show{position:absolute;left:50vw;right:4vw;top:var(--cy);max-width:640px}
+.show>div{transform:translateY(-50%)}
+.show h2{font-size:clamp(34px,4.6vw,64px);font-family:var(--hf)}
+.show h2+p{margin:6px 0 18px;font-size:17px;font-weight:500}
+.app.skin{background:var(--m);color:var(--t);font-family:var(--bf);box-shadow:0 24px 60px #0005;border-radius:var(--rr);transition:background .4s,color .4s}
+.skin .in{height:min(27vw,50svh,390px)}.skin b,.skin h4{font-family:var(--hf)!important}
+.skin .side{background:var(--sb)}.skin .side .on,.skin .chips span,.skin .tb i{background:var(--k);color:inherit}.skin :is(.tb i,.side span,.chips span,.cov){border-radius:var(--ri)}
+.skin :is(small,.side small){color:var(--su)}.skin .bar{background:var(--p)}.skin .bar::before{background:var(--b)}.skin .bar button{color:var(--t)}.skin #x,.skin .play{background:var(--b);color:var(--m)!important;width:38px;height:38px}
+.skin .flame{background:var(--k);color:var(--b)}.skin .row b{font-size:13px}
+.dots{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:currentColor;opacity:.35;transition:width .3s,opacity .3s}.dots .on{width:26px;opacity:1}
+@media(max-width:900px){.stage{--cx:50vw;--cy:calc(72px + var(--d)*.5);--d:min(35svh,84vw)}.intro,.show{left:18px;right:18px;margin:auto}.intro{top:calc(68px + var(--d)*1.2);transform:none;text-align:center}.show{text-align:center}.show>div{transform:none}.skin .in{height:min(38svh,340px)}.show .app.skin{text-align:left;box-shadow:0 10px 24px #0004}.show{top:auto;bottom:46px}.show h2+p{margin-bottom:12px}}
+
+/* faq sits straight on the page */
+.faq{min-height:calc(100svh - var(--nav) - var(--foot))}
+.faq h2{margin-bottom:8px}.faq h2+p{color:var(--soft);margin-bottom:26px}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 56px;align-items:start}
+.qs h3{font-size:18px;color:var(--rose);margin-bottom:4px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:54px;padding:8px 0;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;flex:none;margin:0 6px 4px 0;border:solid var(--rose);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
+details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+details p{padding:0 30px 16px 0;color:var(--soft);animation:in .25s ease-out}
+code{font:500 .92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+footer .wrap{min-height:var(--foot);padding-block:10px;display:flex;gap:4px 24px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--soft)}
+
+/* the faq slides over the last theme like a sheet of its own */
+#faq{position:relative;z-index:1;margin-top:-100svh;min-height:calc(100svh - var(--foot));padding-top:calc(var(--nav) + 20px);scroll-margin-top:calc(-1*var(--nav));background:#fff5f3;border-radius:44px 44px 0 0}
+footer{position:relative;z-index:1}#site:not([hidden])~footer{background:#fff5f3}
+
+/* extensions page */
+body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts section,#looks section{align-items:start}#exts h1+p,#looks h1+p{color:var(--soft);margin:8px 0 22px;font-size:18px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.cats button{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;font-weight:600;transition:background .2s,color .2s}.cats button:hover{background:#ffe4e0}.cats [aria-pressed=true]{background:var(--ink);color:#fff}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-bottom:30px}
+.mini{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;align-content:start;animation:in .35s calc(var(--n)*18ms) ease-out backwards}
+.mini>svg{grid-row:span 2;width:44px;height:44px;padding:10px;border-radius:13px;background:#ffe4e0;color:var(--rose);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease),background .2s,color .2s}
+.mini:hover>svg{transform:scale(1.1) rotate(-5deg);background:var(--rose);color:#fff}
+.mini h2{font-size:18px;font-weight:700;letter-spacing:0;align-self:center}.mini p{font-size:15px;line-height:1.38;color:var(--soft)}
+.find{min-height:44px;border:0;border-radius:22px;background:#fff;padding:0 18px;font:inherit;color:inherit;width:min(230px,100%)}.find::placeholder{color:var(--soft)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 18px;margin-bottom:22px}
+.shot{background:var(--card);border-radius:18px;padding:8px;content-visibility:auto;contain-intrinsic-size:auto 270px;transition:transform .3s var(--ease)}.shot:hover{transform:translateY(-4px)}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;background:#ffe4e0}
+.see{display:block;width:100%;border-radius:12px;overflow:hidden;cursor:zoom-in}.see img{transition:transform .5s cubic-bezier(.2,.6,.2,1)}.see:hover img{transform:scale(1.04)}
+.shot>div{display:flex;align-items:center;gap:10px;padding:8px 4px 2px 8px}.shot h2{font-size:17px;font-weight:700;letter-spacing:0;margin-right:auto}.shot small{display:block;font:14px "Instrument Sans",sans-serif;color:var(--soft)}
+.shot .btn{min-height:44px;padding:0 18px;border-radius:22px}.none,.tiny{color:var(--soft)}.tiny{font-size:14px;margin-bottom:20px}
+/* large view */
+.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#ebeae8;color:var(--ink);overflow:hidden;--rail:250px}
+.viewer[open]{animation:dim .35s ease-out}.viewer::backdrop{background:none}@keyframes dim{from{background-color:#ebeae800}}
+.viewer.out{background:#ebeae800;transition:background .3s}.viewer.out :is(.rail,.shut,.big>div){opacity:0!important;transition:opacity .15s}
+.reel{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:11dvh 5vw 11dvh var(--rail);overscroll-behavior:contain;outline:0}
+.big{height:78dvh;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:.3;will-change:transform}
+.big img,.big>div{width:min(100%,(78dvh - 76px)*1.6)}.big img{height:auto;aspect-ratio:16/10;border-radius:16px;background:#dcdad7;box-shadow:0 24px 60px #0003}
+.big>div{display:flex;align-items:center;gap:16px}.big h2{font-size:clamp(22px,2.4vw,32px);margin-right:auto}.big small{display:block;font:15px "Instrument Sans",sans-serif;color:var(--soft);letter-spacing:0}
+.rail{position:absolute;left:0;top:0;bottom:0;width:var(--rail);pointer-events:none;-webkit-mask:linear-gradient(#0000 6%,#000 32% 68%,#0000 94%);mask:linear-gradient(#0000 6%,#000 32% 68%,#0000 94%)}
+.rail button{position:absolute;left:34px;top:calc(50% - 22px);height:44px;display:flex;align-items:center;gap:14px;pointer-events:auto;transform-origin:22px 50%}
+.rail i{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff,0 4px 12px #0003}.rail span{font:700 17px/1.15 Gabarito,sans-serif;text-align:left;width:130px;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .3s var(--ease)}
+.rail :is([aria-current],button:hover) span{opacity:1;transform:none}
+.shut{position:absolute;right:22px;top:18px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .2s var(--ease)}.shut:hover{transform:scale(1.08)}.shut svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media(max-width:800px){.viewer{--rail:64px}.rail button{left:10px}.rail span{display:none}.big>div{gap:10px}.reel{padding:27dvh 16px 27dvh var(--rail)}.big{height:46dvh}.shut{right:14px;top:12px}}
+.show .go{font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;min-height:28px}
+.head .go{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+
+/* download page */
+#get .wrap{animation:in .35s ease-out}
+#get h1+p{color:var(--soft);margin:8px 0 26px;font-size:18px}
+.two{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:22px;align-items:start}
+.two:not(:has(.video)){grid-template-columns:minmax(0,620px)}.video{width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;position:relative;background:var(--app);color:#fff;box-shadow:0 0 0 7px #ffffff80}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.video svg{position:absolute;inset:0;width:100%;height:100%}.video p{position:absolute;left:20px;bottom:16px;font-weight:600}
+.box{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:15px}
+.os{display:flex;gap:4px;background:#ffe4e0;border-radius:24px;padding:4px}.os button{flex:1;min-height:44px;border-radius:22px;font-weight:600}.os [aria-pressed=true]{background:var(--ink);color:#fff}
+.cmd{background:var(--app);color:#fff;border-radius:13px;padding:13px 15px;font-size:15px}
+ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(--rose);font-weight:700}
+.box small{font-size:14px;color:var(--soft)}
+
+@media(max-width:900px){
+ :root{--glow:90vw 40svh at 50% 74svh}
+ .hero .wrap{grid-template-columns:1fr;gap:22px}.hero .txt{text-align:center}.hero p.say{margin:12px auto 18px;max-width:44ch}.acts{justify-content:center}
+ .in{height:clamp(300px,100svh - 480px,440px)}.two{grid-template-columns:1fr}
+ .card>div:last-child{padding:10px 13px 12px}.card h3{font-size:17px}.card p{font-size:14px}
+}
+@media(max-width:900px) and (min-width:601px){.card p{min-height:2.7em}.pic .a-ly span{font-size:14px}}
+@media(max-width:600px){
+ .pic .a-ly span{font-size:15px}
+ header .wrap{gap:18px}.how{display:none}
+ .ext .wrap{height:auto;max-height:none;gap:14px}.head p{font-size:15px}.grid{grid-template-columns:1fr;grid-auto-rows:104px;gap:9px}
+ .card{flex-direction:row;align-items:center}.pic{flex:0 0 44%;align-self:stretch}.pic>*{zoom:.72}.card p{font-size:14px}
+ .qs{grid-template-columns:1fr}
+}
+@media(max-width:520px){#td{display:none}header .wrap{gap:14px}header button{font-size:15px}.brand{font-size:0;gap:0}header .btn{padding:0 14px}header .btn svg{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.a-dy:first-child{opacity:1}}
+</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="g0" x2="0" y2="1"><stop stop-color="#ffb35c"/><stop offset="1" stop-color="#e2412e"/></linearGradient>
-<linearGradient id="g1" x2="0" y2="1"><stop stop-color="#0b2a4a"/><stop offset="1" stop-color="#1c7f8c"/></linearGradient>
-<linearGradient id="g2" x2="0" y2="1"><stop stop-color="#f7d9c4"/><stop offset="1" stop-color="#e8809a"/></linearGradient>
-<linearGradient id="g3" x2="0" y2="1"><stop stop-color="#f4c542"/><stop offset="1" stop-color="#ee8a2c"/></linearGradient>
-<linearGradient id="g4" x2="0" y2="1"><stop stop-color="#bfe3dc"/><stop offset="1" stop-color="#4f9c96"/></linearGradient>
-<symbol id="c0" viewBox="0 0 100 100"><path fill="url(#g0)" d="M0 0h100v100H0z"/><circle cx="50" cy="52" r="23" fill="#ffe9b8"/><path fill="#8c1f2f" d="M0 58q25-6 50 0t50 0v42H0z"/><path fill="#5b1226" d="M0 74q25-7 50 0t50 0v26H0z"/><path stroke="#ffe9b8" stroke-width="2" stroke-linecap="round" d="M36 64h28M41 70h18M45 77h10"/></symbol>
-<symbol id="c1" viewBox="0 0 100 100"><path fill="url(#g1)" d="M0 0h100v100H0z"/><circle cx="74" cy="24" r="9" fill="#f5f0d8"/><path fill="#0a1d33" d="M0 100V52h14V38h18v24h10V30h20v32h8V46h16v14h14v40z"/><path fill="#ffd36b" d="M18 44h4v5h-4zM25 54h4v5h-4zM47 38h4v5h-4zM55 48h4v5h-4zM75 53h4v5h-4zM47 58h4v5h-4zM5 60h4v5H5z"/><path fill="#d9433f" d="M12 80h50q6 0 7 6v6H12z"/><path fill="#ffe9a8" d="M17 83h9v5h-9zM29 83h9v5h-9zM41 83h9v5h-9zM53 83h9v5h-9z"/></symbol>
-<symbol id="c2" viewBox="0 0 100 100"><path fill="url(#g2)" d="M0 0h100v100H0z"/><path stroke="#7c2748" d="M34 0v22M68 0v44"/><ellipse cx="34" cy="38" rx="19" ry="16" fill="#c22f4e"/><path fill="none" stroke="#8f1c3a" d="M24 25q-8 13 0 26M34 22v32M44 25q8 13 0 26"/><ellipse cx="68" cy="61" rx="23" ry="19" fill="#f5a13c"/><path fill="none" stroke="#c8701f" d="M56 45q-10 16 0 32M68 42v38M80 45q10 16 0 32"/><path fill="#7c2748" d="M28 53h12v4H28zM60 79h16v4H60z"/></symbol>
-<symbol id="c3" viewBox="0 0 100 100"><path fill="url(#g3)" d="M0 0h100v100H0z"/><circle cx="24" cy="26" r="11" fill="#fff3cf"/><path fill="#b8431f" d="M0 76l22-14 18 10 30-18 30 20v26H0z"/><path fill="none" stroke="#1d5b46" stroke-width="12" stroke-linecap="round" d="M56 92V32M56 68H36V50M56 60h20V44"/><path fill="#7d2a17" d="M0 90q50-10 100 0v10H0z"/></symbol>
-<symbol id="c4" viewBox="0 0 100 100"><path fill="url(#g4)" d="M0 0h100v100H0z"/><path fill="#e9f7f2" d="M16 92V48l34-26 34 26v44z"/><path fill="none" stroke="#2c6a68" stroke-width="2.5" d="M16 92V48l34-26 34 26v44zM50 22v70M16 48h68M16 70h68"/><path fill="#1f7a55" d="M30 92q-9-22 4-32 9 14 2 32zM62 92q-3-28 11-36 6 20-3 36z"/><circle cx="50" cy="76" r="8" fill="#e8553f"/><path stroke="#1f7a55" stroke-width="2.5" d="M50 84v8"/></symbol>
-<symbol id="fl" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="var(--a)"/><path fill="var(--on)" d="M17 5c1 5 7 7 7 13.500A8 8 0 0 1 8 18.500c0-3 1.500-5 3-6.500.3 2 1 3 2 3.500C12.500 11 14 7.500 17 5z"/><path fill="var(--a)" d="M14 16l6 3.500-6 3.500z"/></symbol>
-</defs></svg>
-<div class="glow" aria-hidden="true"><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="s-flame" viewBox="0 0 24 24"><path d="M12 2C9 6 6 8.5 6 13a6 6 0 0 0 12 0c0-2-1-3.700-2-5 0 2-1 3-2 3 .5-3-.5-6.500-2-9zm0 16a3 3 0 0 1-3-3c0-1.500 1-2.500 2-3.500 0 1.500.8 2 1.500 2 .8 0 1.200-.4 1.500-1 .6.8 1 1.600 1 2.500a3 3 0 0 1-3 3z"/></symbol>
+<symbol id="s-shop" viewBox="0 0 24 24"><path d="M4 4h16l1 5a3 3 0 0 1-2 2.800V20H5v-8.200A3 3 0 0 1 3 9l1-5zm3 8v6h10v-6a3 3 0 0 1-2.500-1 3.300 3.300 0 0 1-5 0A3 3 0 0 1 7 12z"/></symbol>
+<symbol id="s-imp" viewBox="0 0 24 24"><path d="M4 6h10v2H4V6zm0 4h10v2H4v-2zm0 4h6v2H4v-2zm13-8v7.200l2.600-2.600L21 12l-5 5-5-5 1.400-1.400 2.600 2.600V6h2z"/></symbol>
+<symbol id="s-lyr" viewBox="0 0 24 24"><path d="M3 5h12v2H3V5zm0 4h12v2H3V9zm0 4h8v2H3v-2zm14-8h4v2h-2v9a3 3 0 1 1-2-2.800V5z"/></symbol>
+<symbol id="s-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="s-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+<symbol id="s-next" viewBox="0 0 24 24"><path d="M6 18l8.500-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
+<symbol id="s-home" viewBox="0 0 24 24"><path d="M12 3 3 10.500V21h6v-6h6v6h6V10.500z"/></symbol>
+<symbol id="s-look" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-5-3 7-3 3-7-7 3-3 7z"/></symbol>
+<symbol id="s-lib" viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2zm0 15-5-2.200L7 18V5h10z"/></symbol>
+<symbol id="s-find" viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.200 12.600l5 5 1.400-1.400-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
+<symbol id="s-fold" viewBox="0 0 24 24"><path d="M3 5h7l2 2h9v12H3z"/></symbol>
+<symbol id="s-note" viewBox="0 0 24 24"><path d="M9 4v10.300A3.500 3.500 0 1 0 11 17.500V8h7V4z"/></symbol>
+<symbol id="s-down" viewBox="0 0 24 24"><path d="M11 3h2v9.200l3.600-3.600L18 10l-6 6-6-6 1.400-1.400 3.600 3.600zM5 19h14v2H5z"/></symbol>
+</svg>
 
-<nav><div>
-<a class="logo" href="#top"><svg aria-hidden="true"><use href="#fl"/></svg>Spicetube</a>
-<a href="#themes">Themes</a><a href="#addons">Add-ons</a><a href="#make">Make your own</a><a href="#update">Update</a><a href="#phone">Phone</a><a class="btn" href="#install">Download</a>
-</div></nav>
+<header><div class="wrap">
+  <button class="brand" data-go="hero" aria-label="Spicetube, back to the start"><svg><use href="#s-flame"/></svg>Spicetube</button>
+  <button data-go="looks">Themes</button>
+  <button data-go="exts">Extensions</button>
+  <button data-go="faq">FAQ</button>
+  <button class="btn" data-go="get"><svg class="i"><use href="#s-down"/></svg>Download</button>
+</div></header>
 
-<main>
-<section id="top" data-g="song">
-<div class="head"><h1>Make YouTube Music look and work your way</h1>
-<div><p>Spicetube adds a marketplace to YouTube Music. Change the whole look, switch on synced lyrics or an equalizer, or add something you made yourself.</p>
-<div class="cta"><a class="btn go" id="get" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download Spicetube</a><a class="btn" href="#install">How to install</a></div></div></div>
-<div id="hero"></div>
-<div class="try" id="try"><p>Switch some on:</p></div>
-<p style="margin-top:12px"><small>A working mock-up. The songs, artists and covers are made up.</small></p>
-</section>
-
-<section id="themes" data-g="accent" style="padding-bottom:0"><div class="bar2"><div class="in"><h2>Pick a theme. This page wears it too.</h2>
-<p class="lead">Some only change the colours. Others redraw the player, the panels and the lettering.</p></div>
-<div class="arr"><button id="prev" aria-label="Previous themes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next themes"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div></section>
-<ul class="slide" id="slide" tabindex="0" aria-label="Themes"></ul>
-<section class="wrap" data-g="accent" style="padding-bottom:clamp(64px,9vw,120px)"><h3 style="margin-top:28px">23 colour schemes built in</h3><div class="sw" id="sw"></div>
-<p class="lead">The Community tab has close to 200 more colour themes, loaded from GitHub.</p></section>
-
-<section id="addons" data-g="teal"><div class="in"><h2>33 add-ons, each with its own switch</h2><p class="lead">Install the ones you want from the Marketplace inside YouTube Music. Turn one off, reload, and the app is back to how it was.</p></div>
-<div class="feat">
-<article class="in"><div class="pic ly2" aria-hidden="true"><b>Lights come on along the bay</b><b>Leave the radio on low</b><b>We were halfway home by then</b></div><h3>Synced Lyrics</h3><p>The line being sung is highlighted. Click any line to jump to it.</p></article>
-<article class="in"><div class="pic"><div class="mv" aria-hidden="true"><div class="plc from"><b>Spotify</b><ul><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c2"/></svg></span><span>Paper Lanterns</span></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c1"/></svg></span><span>Night Bus Home</span></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c0"/></svg></span><span>Low Tide Radio</span></li></ul></div><svg class="ar" viewBox="0 0 34 20"><path d="M2 10h28M22 2l8 8-8 8"/></svg><div class="plc to"><b>YouTube Music</b><ul><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c2"/></svg></span><span>Paper Lanterns</span><svg class="ok" viewBox="0 0 24 24"><path d="M5 13l4.500 4.500L19 7"/></svg></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c1"/></svg></span><span>Night Bus Home</span><svg class="ok" viewBox="0 0 24 24"><path d="M5 13l4.500 4.500L19 7"/></svg></li><li><span class="cov"><svg viewBox="0 0 100 100"><use href="#c0"/></svg></span><span>Low Tide Radio</span><svg class="ok" viewBox="0 0 24 24"><path d="M5 13l4.500 4.500L19 7"/></svg></li></ul></div></div></div><h3>Spotify Import</h3><p>Paste a playlist link, check the matches, and create the same playlist in YouTube Music.</p></article>
-<article class="in"><div class="pic"><div class="eq" aria-hidden="true"><i style="--y:18%"></i><i style="--y:30%"></i><i style="--y:52%"></i><i style="--y:58%"></i><i style="--y:36%"></i><i style="--y:24%"></i></div></div><h3>Equalizer</h3><p>Six bands, with presets such as Bass Boost, Vocal and Treble.</p></article>
-<article class="in"><div class="pic" aria-hidden="true"><div class="key">night bus<kbd>⌘ K</kbd></div><div class="key"><span class="cov"><svg><use href="#c1"/></svg></span>Night Bus Home<kbd>Enter</kbd></div></div><h3>Quick Search</h3><p>Open it anywhere, type a song and press Enter to play it.</p></article>
-<article class="in"><div class="pic"><div class="tm" aria-hidden="true"><span>15 min</span><span class="x">30 min</span><span>45 min</span><span>1 hour</span><span>End of song</span></div></div><h3>Sleep Timer</h3><p>Fades the music out over the last 10 seconds, then pauses it.</p></article>
-</div>
-<div class="all" id="all"></div></section>
-
-<section id="make" data-g="rose"><div class="in"><h2>Make your own</h2><p class="lead">A theme can be a handful of colours. An add-on can be two lines of code. Try both here.</p></div>
-<div class="make">
-<div class="pane in"><h3>Mix a colour theme</h3><p class="dim">Change a colour and the whole page follows.</p><div class="pick" id="pick"></div></div>
-<div class="pane code in"><header><h3>color.ini</h3><button class="btn" data-copy="ini">Copy</button></header><pre id="ini" tabindex="0"></pre></div>
-<div class="pane code wide in"><header><h3>hello.js</h3><button class="btn go" id="run">Run it</button><button class="btn" data-copy="js">Copy</button></header>
-<pre id="js" tabindex="0">// NAME: Hello
-// DESCRIPTION: Says what is playing, and adds a skip button
-Spicetube.Player.addEventListener("songchange", (e) =&gt; Spicetube.showNotification(e.data.item.name));
-new Spicetube.Playbar.Button("Skip 15s", "next", () =&gt; Spicetube.Player.skipForward());</pre></div>
-<div class="ways"><div><h3>Paste it</h3><p>Open Marketplace, then Add your own, and paste the code.</p></div><div><h3>Choose a file</h3><p>Add-ons are .js, style snippets are .css, colour themes are .ini.</p></div><div><h3>Use a link</h3><p>Add a file from GitHub. Spicetube checks it for updates once a day and waits for you to press Update.</p></div></div>
+<main id="site">
+<section class="hero" id="hero"><div class="wrap">
+  <div class="txt">
+    <h1>The extension library <span class="yt">for YouTube Music</span></h1>
+    <p class="say">Add synced lyrics, an equalizer, new themes and more to the app you already use. Free for Mac and Windows.</p>
+    <div class="acts"><button class="btn" data-go="get">Download Spicetube</button><button class="go" data-go="ext">See the extensions</button></div>
+  </div>
+  <div>
+    <div class="app" id="app">
+      <div class="in">
+        <div class="tb"><b>Music</b><i><svg class="i"><use href="#s-find"/></svg>Search songs</i></div>
+        <div class="side"><span class="on"><svg class="i"><use href="#s-home"/></svg><em>Home</em></span><span><svg class="i"><use href="#s-look"/></svg><em>Explore</em></span><span><svg class="i"><use href="#s-lib"/></svg><em>Library</em></span><hr><small>Late trains</small><small>Kitchen dancing</small></div>
+        <div class="view" id="view"></div>
+        <div class="bar" id="bar"><button id="pl"></button><button id="nx" aria-label="Next song"><svg class="i"><use href="#s-next"/></svg></button><span class="cov" id="ncov"></span><div><span id="nname"></span><small id="nby"></small></div><button id="lyb" aria-label="Synced lyrics" hidden><svg class="i"><use href="#s-lyr"/></svg></button></div>
+      </div>
+      <button class="flame" id="flameb" aria-label="Open the Spicetube menu" aria-expanded="false"><svg><use href="#s-flame"/></svg></button>
+      <div class="pop" id="pop" hidden><button data-page="market" id="pm"><svg class="i"><use href="#s-shop"/></svg>Marketplace</button><button data-page="import"><svg class="i"><use href="#s-imp"/></svg>Spotify Import</button></div>
+      <svg class="cur" id="cur" viewBox="0 0 24 24" style="opacity:0" aria-hidden="true"><path d="M5 2v17l4.500-4 3 6.500 3-1.300-3-6.400 6-.4z"/></svg>
+    </div>
+    <ul class="how" id="how"><li>Click the flame</li><li>Open the Marketplace</li><li>Press Install</li><li>Use it right away</li></ul>
+  </div>
 </div></section>
 
-<section id="install" data-g="ember"><div class="in" data-os="mac"><h2>Install it on a Mac with one command</h2><p class="lead">The easy way: Spicetube and the phone helper together, with no Developer mode and no Chrome settings to change. You need Google Chrome 138 or newer.</p>
-<div class="pane code cmd"><header><h3>Terminal</h3><button class="btn go" data-copy="mac">Copy</button></header>
-<pre id="mac" tabindex="0">curl -fsSL https://spicetube-website.vercel.app/install.sh | bash</pre></div>
-<ol class="steps">
-<li class="in"><h3>Open Terminal</h3><p>Press Command and Space, type Terminal and press Return.</p></li>
-<li class="in"><h3>Paste the command</h3><p>Copy it above, paste it into Terminal and press Return.</p></li>
-<li class="in"><h3>Sign in once</h3><p>Sign in to Google in the window that opens. When you’re done, wait up to 30 seconds and Spicetube starts by itself. If you’re ever signed out, quit Spicetube and open it again.</p></li></ol>
-<div class="know"><p><b>Opens as its own app</b>Look for Spicetube in Spotlight. It has its own window and settings, so your usual Chrome stays as it is.</p><p><b>Update it</b>Run the same command again. Your themes, add-ons and settings stay.</p><p><b>Remove it</b>Run <code>curl -fsSL https://spicetube-website.vercel.app/install.sh | bash -s uninstall</code></p></div>
-</div>
-<div class="in" data-os="win"><h2>Install it on Windows with one command</h2><p class="lead">The easy way: Spicetube and the phone helper together, with no Developer mode and no Chrome settings to change. You need Google Chrome 138 or newer.</p>
-<div class="pane code cmd"><header><h3>PowerShell</h3><button class="btn go" data-copy="win">Copy</button></header>
-<pre id="win" tabindex="0">irm https://spicetube-website.vercel.app/install.ps1 | iex</pre></div>
-<ol class="steps">
-<li class="in"><h3>Open PowerShell</h3><p>Open the Start menu, type PowerShell and press Enter.</p></li>
-<li class="in"><h3>Paste the command</h3><p>Copy it above, paste it into PowerShell and press Enter. If Windows Firewall asks, tick Private networks and click Allow.</p></li>
-<li class="in"><h3>Sign in once</h3><p>Sign in to Google in the window that opens. When you’re done, wait up to 30 seconds and Spicetube starts by itself. If you’re ever signed out, quit Spicetube and open it again.</p></li></ol>
-<div class="know"><p><b>Opens from the Start menu</b>Look for Spicetube. It has its own window and settings, so your usual Chrome stays as it is.</p><p><b>Update it</b>Run the same command again. Your themes, add-ons and settings stay.</p><p><b>Remove it</b>Open Settings, then Apps, find Spicetube and choose Uninstall.</p></div>
-<p class="lead" style="margin-top:28px">New on Windows, so tell us if something goes wrong. If your antivirus names a virus, stop and leave it on. <a href="https://github.com/necromancer302323/spicetube/issues">Report a problem</a></p>
-</div>
-<div class="in" id="manual"><h2>Add it to your usual Chrome in five steps</h2><p class="lead">You need Chrome 138 or newer on a computer. It works in a normal tab and in the installed YouTube Music app.</p>
-<div class="cta"><a class="btn go" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download Spicetube for Mac and Windows</a><a class="btn" href="#update">Update Spicetube</a></div></div>
-<ol class="steps">
-<li class="in"><h3>Download and unzip</h3><p data-os="mac">On a Mac, double-click Spicetube.zip in Downloads.</p><p data-os="win">On Windows, right-click Spicetube.zip and choose Extract All.</p><p>Move the Spicetube folder to Documents, so it doesn’t get deleted.</p></li>
-<li class="in"><h3>Turn on Developer mode</h3><p>In Chrome, go to <code>chrome://extensions</code>. The switch is at the top right.</p></li>
-<li class="in"><h3>Add Spicetube to Chrome</h3><p>On the same page, click Load unpacked and choose the Spicetube folder.</p><p data-os="win">On Windows there may be one Spicetube folder inside another. Choose the inner one.</p></li>
-<li class="in"><h3>Allow user scripts</h3><p>Click Details on Spicetube and turn on Allow User Scripts. Add-ons can’t run without it.</p></li>
-<li class="in"><h3>Reload YouTube Music</h3><p>Open Marketplace in the sidebar and press Install on anything you like.</p></li></ol>
-<div class="know"><p><b>Easy to undo</b>Remove Spicetube from the extensions page and YouTube Music is back to normal.</p><p><b>Back up your setup</b>Save your themes, add-ons and settings to one file, and restore them on another computer.</p><p><b>Only add code you trust</b>Add-ons can read and control your YouTube Music page while you’re signed in.</p></div>
-</section>
+<section class="ext" id="ext"><div class="wrap">
+  <div class="head"><h2>Pick what you want, skip the rest</h2><button class="go" data-go="exts">See all 32 extensions</button></div>
+  <div class="grid" id="grid"></div>
+</div></section>
 
-<section id="update" data-g="ember" style="padding-top:0"><div class="in"><h2>Already have Spicetube? Update it</h2><p class="lead">Installed with the one command? Just run it again. The steps below are for Spicetube in your usual Chrome.</p><p class="lead"><span id="ver" hidden></span>Your version is on the Spicetube card in <code>chrome://extensions</code>. Your themes, add-ons and settings stay as they are.</p>
-<div class="cta"><a class="btn go" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip">Download the update</a></div></div>
-<ol class="steps">
-<li class="in"><h3>Unzip the update</h3><p data-os="mac">On a Mac, double-click Spicetube.zip in Downloads.</p><p data-os="win">On Windows, right-click Spicetube.zip and choose Extract All.</p></li>
-<li class="in"><h3>Replace the old folder</h3><p>Move the new Spicetube folder to where your old one is and choose Replace. Keep the same place and name, or Chrome won’t find it.</p></li>
-<li class="in"><h3>Reload Spicetube</h3><p>In <code>chrome://extensions</code>, click the round arrow on the Spicetube card. Then reload YouTube Music.</p></li></ol>
-</section>
+<section id="themes" aria-label="Themes"><div class="stage off" id="stage">
+  <div class="bub" id="bub" aria-hidden="true"></div>
+  <div class="intro" id="intro"><h2>Then change the whole look</h2><p>Keep scrolling to try a few themes.</p></div>
+  <div class="disc" id="disc" aria-hidden="true"><div class="lab"><svg viewBox="0 0 120 120"><defs><path id="arc" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs><text fill="currentColor"><textPath href="#arc" id="arct" textLength="266"></textPath></text><circle cx="60" cy="60" r="27" style="fill:var(--b)"/><circle cx="60" cy="60" r="5" style="fill:var(--field)"/></svg></div></div>
+  <div class="show" id="show"><div><h2 id="tn"></h2><p><span id="td"></span> <button class="go" data-go="looks">See all 151 themes</button></p>
+    <div class="app skin" aria-hidden="true"><div class="in">
+      <div class="tb"><b>Music</b><i><svg class="i"><use href="#s-find"/></svg>Search songs</i></div>
+      <div class="side"><span class="on"><svg class="i"><use href="#s-home"/></svg><em>Home</em></span><span><svg class="i"><use href="#s-look"/></svg><em>Explore</em></span><span><svg class="i"><use href="#s-lib"/></svg><em>Library</em></span></div>
+      <div class="view" id="skinv"></div>
+      <div class="bar"><span class="play" style="display:grid;place-items:center;border-radius:50%"><svg class="i"><use href="#s-pause"/></svg></span><span id="skinc" style="display:contents"></span><div>Night Bus Home<small>The Quiet Lanes</small></div></div>
+    </div><span class="flame"><svg><use href="#s-flame"/></svg></span></div>
+  </div></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</div></section>
 
-<section id="phone" data-g="teal" style="padding-top:0"><div class="in"><h2>Control it from your phone</h2><p class="lead">Optional. This small helper, Spicetube Connect, lets YouTube Music on your iPhone or Android phone find this computer. It doesn’t include Spicetube, so add that to Chrome first.</p><p class="lead">If you installed with the one command, you already have this helper.</p>
-<div class="cta"><a class="btn go" data-os="mac" href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.pkg">Download phone helper for Mac</a><a class="btn go" data-os="win" href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.exe">Download phone helper for Windows</a></div></div>
-<ol class="steps">
-<li class="in" data-os="mac"><h3>Install it on a Mac</h3><p>Open SpicetubeConnect.pkg. macOS will block it because it isn’t signed, so click Done. In System Settings, Privacy &amp; Security, click Open Anyway, then follow the installer. Allow local network access if it asks.</p></li>
-<li class="in" data-os="win"><h3>Install it on Windows</h3><p>Open SpicetubeConnect.exe and wait for the message that it’s installed. If a warning appears, see below. It’s new, and connecting a phone to a Windows PC hasn’t been tested yet.</p></li>
-<li class="in"><h3>Tap Cast on your phone</h3><p>Keep YouTube Music open on the computer. On the same Wi-Fi, open the YouTube Music app on your phone, tap Cast and choose your computer. The music plays on the computer.</p></li></ol>
-<div data-os="win"><h3 style="margin-top:48px">Warnings you may see on Windows</h3><p class="lead" style="margin-top:4px">The first two appear because the file is new and unsigned. Only continue if you downloaded it from this page.</p>
-<div class="know" style="margin-top:24px"><p><b>Chrome says it isn’t commonly downloaded</b>Open Chrome’s downloads list and choose Keep.</p><p><b>Windows protected your PC</b>Click More info, then Run anyway.</p><p><b>Windows Firewall asks about access</b>Tick Private networks, then click Allow.</p><p><b>Smart App Control blocked it</b>Skip the phone helper. Spicetube works without it, so don’t turn that protection off.</p><p><b>Your antivirus names a virus</b>Stop, and leave your antivirus on. <a href="https://github.com/necromancer302323/spicetube/issues">Tell us the exact name it shows</a>.</p></div></div>
-<p class="lead">It starts by itself when you log in, and anyone on your Wi-Fi can cast to this computer while it runs. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How to fix problems or remove it</a></p>
-</section>
+<section class="faq" id="faq"><div class="wrap">
+  <h2>Questions and fixes</h2>
+  <p>Still stuck? <a href="https://github.com/necromancer302323/spicetube/issues">Report a problem on GitHub</a>.</p>
+  <div class="qs">
+    <div><h3>Getting started</h3>
+      <details name="q"><summary>How do I download it?</summary><p>Press Download at the top and pick Mac, Windows or Chrome. On Mac and Windows you paste one command and sign in to Google once. You need Google Chrome 138 or newer.</p></details>
+      <details name="q"><summary>How do I open the Marketplace?</summary><p>Click the flame in YouTube Music, then Marketplace. Press Install on anything you like.</p></details>
+      <details name="q"><summary>Is it safe for my account?</summary><p>Spicetube has no accounts, ads or analytics, and doesn’t read or store your password. Extensions can control the YouTube Music page while you’re signed in, so only add code from people you trust.</p></details>
+      <details name="q"><summary>How do I remove it?</summary><p>If you added it to your own Chrome, remove it in <code>chrome://extensions</code>. If you used the command on Windows, uninstall it in Settings, Apps. On a Mac, run the command again with <code>-s uninstall</code> at the end.</p></details>
+    </div>
+    <div><h3>If something goes wrong</h3>
+      <details name="q"><summary>My extensions are paused or won’t start</summary><p>In <code>chrome://extensions</code>, click Details on Spicetube and turn on Allow User Scripts. Then reload YouTube Music.</p></details>
+      <details name="q"><summary>It says Spicetube was reloaded or updated</summary><p>Reload the page: Cmd+R on a Mac, Ctrl+R on Windows.</p></details>
+      <details name="q"><summary>The page looks broken</summary><p>Press Ctrl+Shift+E to reset Spicetube. It removes every extension and theme, and keeps your bookmarks and listening stats.</p></details>
+      <details name="q"><summary>My phone can’t find the computer</summary><p>Keep YouTube Music open and put both on the same Wi-Fi. On a Mac, allow Spicetube Connect under Privacy &amp; Security, Local Network. On Windows, allow private networks when the firewall asks.</p></details>
+    </div>
+  </div>
+</div></section>
 </main>
-<footer><a class="logo" href="#top"><svg aria-hidden="true"><use href="#fl"/></svg>Spicetube</a><small>An independent project, not made or endorsed by YouTube, Google or Spotify. Community themes belong to their authors. <a href="https://github.com/necromancer302323/spicetube">Code and README on GitHub</a> · <a href="privacy.html">Privacy policy</a></small></footer>
-<div class="worn" id="worn" role="status"><span></span><button>Reset</button></div>
 
-<script defer src="script.js"></script>
+<main id="looks" hidden><section><div class="wrap">
+  <h1 tabindex="-1">Pick a theme</h1><p>151 themes, shown on the real YouTube Music. Click one to see it large, and install it from the Marketplace in Spicetube. The newest ones arrive with the next update.</p>
+  <div class="cats" id="tcats" role="group" aria-label="Show"></div>
+  <div class="shots" id="shots"></div>
+  <p class="tiny">Album covers and photos in the screenshots belong to their owners.</p>
+</div></section></main>
+
+<dialog class="viewer" id="viewer" aria-label="Themes, large view">
+  <div class="reel" id="reel" tabindex="0" aria-label="Scroll for the next theme"></div>
+  <nav class="rail" id="rail" aria-label="Themes"></nav>
+  <button class="shut" id="shut" aria-label="Back to all themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+
+<main id="exts" hidden><section><div class="wrap">
+  <h1 tabindex="-1">Every extension</h1><p>All free, and each one installs with one click in the Marketplace.</p>
+  <div class="cats" id="cats" role="group" aria-label="Show"></div>
+  <div class="minis" id="minis"></div>
+</div></section></main>
+
+<main id="get" hidden><section class="faq"><div class="wrap">
+  <h1 tabindex="-1">Download Spicetube</h1><p>Pick your computer and follow the steps. You need Google Chrome 138 or newer.</p>
+  <div class="two">
+    <!-- Install video: put <div class="video"><video src="install.mp4" poster="poster.jpg" controls playsinline></video></div> here -->
+    <div class="box">
+      <div class="os" role="group" aria-label="Choose how to install"><button data-os="mac">Mac</button><button data-os="win">Windows</button><button data-os="chrome">Chrome</button></div>
+      <div class="cmd" id="cmd"><code id="code"></code></div>
+      <ol class="st" id="steps"></ol>
+      <button class="btn" id="copy">Copy the command</button>
+      <a class="btn" id="zip" href="https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube.zip"><svg class="i"><use href="#s-down"/></svg>Download Spicetube.zip</a>
+      <small id="note"></small>
+    </div>
+  </div>
+</div></section></main>
+
+<footer><div class="wrap"><span>An independent project, not made or endorsed by YouTube, Google or Spotify. Songs in the drawings are made up.</span><span><a href="privacy.html">Privacy</a> &nbsp; <a href="https://github.com/necromancer302323/spicetube">Code on GitHub</a></span></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],ic=n=>`<svg class="i" aria-hidden="true"><use href="#s-${n}"/></svg>`;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
+const songs=[['Night Bus Home','The Quiet Lanes','#b9543a','#f2b866','28% 28% 28% 28%','50%'],['Paper Lanterns','Mira Vale','#2c5a66','#ee9a88','46% 0 0 0','0'],['Low Tide Radio','Harbour Club','#e2bcad','#74405f','0 50% 0 0','0 99px 99px 0'],['Second Sunday','Pale Motel','#f2b866','#e00000','50% 0 -50% 0','50%']];
+const cov=i=>`<span class="cov" style="--c:${songs[i][2]};--d:${songs[i][3]};--s:${songs[i][4]};--r:${songs[i][5]}"></span>`;
+const words=['Lights come on along the bay','Leave the radio on low','We were halfway home by then','Counting every open window'];
+
+/* the app in the hero */
+const shop=[['Synced Lyrics','Follow the song line by line.'],['Equalizer','6 bands, with presets.'],['Mini Player','Stays on top of other apps.'],['Sleep Timer','Fades out, then pauses.']];
+let page='home',song=0,line=0,playing=!calm;const got=new Set;
+const homeView=()=>{const s=k=>k.map(i=>`<div>${cov(i)}<b>${songs[i][0]}</b><small>${songs[i][1]}</small></div>`).join('');return `<div><div class="chips"><span>Relax</span><span>Energize</span><span>Focus</span><span>Commute</span></div><h4>Listen again</h4><div class="row">${s([0,1,2,3])}</div><h4>New this week</h4><div class="row">${s([3,2,0,1])}</div></div>`};
+function draw(){
+  $('view').innerHTML={
+    home:homeView(),
+    market:`<div><h4>Marketplace</h4><div class="mk">${shop.map(([n,d])=>`<div><b>${n}</b><p>${d}</p><button data-get="${n}"></button></div>`).join('')}</div></div>`,
+    lyrics:`<div class="ly">${cov(song)}<div>${words.map(w=>`<p>${w}</p>`).join('')}</div></div>`,
+    import:`<div><h4>Spotify Import</h4><p style="color:#aaa;max-width:42ch">Paste a public playlist link, check the matches, and create the same playlist in YouTube Music.</p></div>`}[page];
+  marks();
+}
+function marks(){
+  all('[data-get]').forEach(b=>{const on=got.has(b.dataset.get);b.className=on?'got':'';b.textContent=on?'Installed':'Install'});
+  $('lyb').hidden=!got.has('Synced Lyrics');$('lyb').classList.toggle('on',page==='lyrics');
+  all('.ly p').forEach((p,i)=>p.classList.toggle('on',i===line));
+}
+function bar(){const c=document.createElement('div');c.innerHTML=cov(song);$('ncov').style.cssText=c.firstChild.style.cssText;$('nname').textContent=songs[song][0];$('nby').textContent=songs[song][1];$('pl').innerHTML=ic(playing?'pause':'play');$('pl').ariaLabel=playing?'Pause':'Play';$('bar').classList.toggle('off',!playing)}
+const menu=on=>{$('pop').hidden=!on;$('flameb').setAttribute('aria-expanded',on)},show=p=>{page=p;menu(false);draw()};
+$('app').addEventListener('click',e=>{
+  if(e.isTrusted)stop();
+  const b=e.target.closest('button');
+  if(!b)menu(false);
+  else if(b.id==='flameb')menu($('pop').hidden);
+  else if(b.dataset.page)show(b.dataset.page);
+  else if(b.dataset.get){const n=b.dataset.get;got.has(n)?got.delete(n):got.add(n);marks()}
+  else if(b.id==='lyb')show(page==='lyrics'?'home':'lyrics');
+  else if(b.id==='pl'){playing=!playing;bar()}
+  else if(b.id==='nx'){song=(song+1)%songs.length;line=0;bar();draw()}
+});
+setInterval(()=>{if(playing&&page==='lyrics'&&!document.hidden){line=(line+1)%words.length;marks()}},1700);
+
+/* it plays by itself until someone clicks in it */
+let demo=!calm,seen=true;const step=n=>[...$('how').children].forEach((l,i)=>l.classList.toggle('on',i===n));
+function stop(){if(!demo)return;demo=false;$('cur').style.opacity=0;step(-1)}
+const pause=async t=>{for(let n=0;n<t||!seen||document.hidden;n+=100){await wait(100);if(!demo)throw 0;if(!seen||document.hidden)n-=100}};
+async function press(find,n){
+  step(n);const t=find(),a=$('app').getBoundingClientRect(),r=t.getBoundingClientRect();
+  $('cur').style.opacity=1;$('cur').style.transform=`translate(${r.left-a.left+r.width/2-4}px,${r.top-a.top+r.height/2-2}px)`;
+  await pause(1000);t.classList.add('hot');$('cur').classList.add('tap');await pause(200);$('cur').classList.remove('tap');t.classList.remove('hot');find().click();
+}
+async function run(){
+  try{for(;;){
+    got.clear();line=0;show('home');step(-1);$('cur').style.transform=`translate(${$('app').clientWidth*.6}px,${$('app').clientHeight*.45}px)`;
+    await pause(1300);await press(()=>$('flameb'),0);await pause(700);await press(()=>$('pm'),1);await pause(900);
+    await press(()=>document.querySelector('[data-get]'),2);await pause(800);await press(()=>$('lyb'),3);await pause(600);$('cur').style.opacity=0;await pause(6200);
+  }}catch(e){if(e)console.error(e)}
+}
+draw();bar();
+
+/* the nine extensions */
+const cards=[
+ ['Synced Lyrics','Follow the song line by line.',`<div class="a-ly"><div>${[3,0,1,2,3,0,1].map(i=>`<span>${words[i]}</span>`).join('')}</div></div>`],
+ ['Equalizer','Six bands, with ready-made presets.',`<div class="a-eq">${[0,-1.2,-2.6,-.7,-3.1,-1.9].map(w=>`<i style="--w:${w}s"></i>`).join('')}</div>`],
+ ['Mini Player','Stays on top of your other apps.',`<div class="a-mini">${cov(2)}<div>${songs[2][0]}<small>${songs[2][1]}</small><u></u></div></div>`],
+ ['Quick Search','Type a song and press Enter.',`<div class="a-qs"><b><span>paper lanterns</span></b><div>${cov(1)}${songs[1][0]}</div></div>`],
+ ['Rotating Cover Art','Your album cover as a record.',`<div class="a-rec">${cov(0)}</div>`],
+ ['Dynamic Colors','The app matches the album cover.',[['#7c3a2a',0],['#74405f',2],['#2c5a66',1]].map(([c,i],k)=>`<div class="a-dy" style="background:${c};--k:${k}">${cov(i)}</div>`).join('')],
+ ['Sleep Timer','Fades out, then pauses the music.',`<div class="a-sl"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="24"/></svg><div><b>30 minutes</b><small>then fade out</small></div></div>`],
+ ['Listening Stats','Your top songs, kept on your computer.',`<div class="a-st">${[[92,'#ff0000'],[70,'#ff4a3d'],[54,'#ff8175'],[38,'#ffb9b1'],[24,'#fff']].map(([h,b],i)=>`<i style="--h:${h}%;--b:${b};--w:${i*.12}s"></i>`).join('')}</div>`],
+ ['Playlist Folders','Tidy the playlists in your sidebar.',`<div class="a-fo"><span>${ic('fold')}Road trips</span><span style="--w:0s">${ic('note')}Late trains</span><span style="--w:.35s">${ic('note')}Coast drive</span></div>`]];
+$('grid').innerHTML=cards.map(([n,d,p])=>`<article class="card"><div class="pic" aria-hidden="true">${p}</div><div><h3>${n}</h3><p>${d}</p></div></article>`).join('');
+const list=all('.card');
+if('IntersectionObserver'in window){
+  const live=new IntersectionObserver(l=>l.forEach(x=>{if(x.target===$('ext'))$('ext').classList.toggle('live',x.isIntersecting);else seen=x.isIntersecting}),{threshold:.05});
+  live.observe($('ext'));live.observe($('app'));
+  if(!calm){
+    const io=new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;const c=x.target,i=list.indexOf(c);io.unobserve(c);c.style.transitionDelay=(i%3+(i/3|0))*80+'ms';c.classList.remove('pre');setTimeout(()=>c.style.transitionDelay='',900)}),{rootMargin:'60px 0px -6% 0px'});
+    list.forEach(c=>{c.classList.add('pre');io.observe(c)});
+  }
+}else $('ext').classList.add('live');
+if(demo)run();
+
+/* moving around: only a click scrolls the page */
+history.scrollRestoration='manual';
+
+const pages=['site','looks','exts','get'];
+function go(to,back){
+  const pg=pages.includes(to)?to:'site',same=!$(pg).hidden;
+  if(!back)try{same?history.replaceState({to},''):history.pushState({to},'')}catch{}
+  for(const p of pages)$(p).hidden=p!==pg;
+  if(pg!=='site'||to==='hero')scrollTo({top:0,behavior:same&&!calm?'smooth':'instant'});
+  else $(to).scrollIntoView({behavior:same&&!calm?'smooth':'instant'});
+  tick();if(pg!=='site')$(pg).querySelector('h1').focus({preventScroll:true});
+}
+addEventListener('popstate',e=>{if($('viewer').open)unsee();else go(e.state?.to||'hero',true)});
+addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if($('viewer').open)$('viewer').close();go(b.dataset.go)});
+
+/* themes, with the real colours from the Marketplace */
+const sys='Roboto,"Instrument Sans",sans-serif',skins=[
+ {n:'Magazine',d:'Big serif headlines and square covers.',m:'12110f',sb:'12110f',p:'1a1917',k:'2c2a25',t:'f4f1ea',su:'a8a398',b:'e9523f',hf:'ui-serif,"New York",Georgia,serif',bf:sys,rr:'4px',ri:'0px'},
+ {n:'Soft',d:'Round corners and gentle pastels.',m:'1a1625',sb:'1f1a2c',p:'262036',k:'3a3150',t:'f3eefe',su:'b9aed0',b:'c9b1ff',hf:'ui-rounded,"SF Pro Rounded",Nunito,Gabarito,sans-serif',bf:'ui-rounded,"SF Pro Rounded",Nunito,sans-serif',rr:'28px',ri:'20px'},
+ {n:'Terminal',d:'One typewriter font, like a command line.',m:'0b0805',sb:'0b0805',p:'0b0805',k:'33240d',t:'ffd9a0',su:'b98a4e',b:'ffb000',hf:'ui-monospace,Menlo,Consolas,monospace',bf:'ui-monospace,Menlo,Consolas,monospace',rr:'0px',ri:'0px'},
+ {n:'Synthwave',d:'One of the 115 colour schemes in Palettes.',m:'262335',sb:'1e1a2b',p:'1e1a2b',k:'3b3357',t:'ffffff',su:'c3b8dc',b:'ff7edb',hf:'Gabarito,sans-serif',bf:sys,rr:'18px',ri:'10px'},
+ {n:'Ocean',d:'Also in Palettes, with 113 more to try.',m:'0b1d2a',sb:'081620',p:'081620',k:'15344a',t:'e3f2fd',su:'a3c0d6',b:'4dd0e1',hf:'Gabarito,sans-serif',bf:sys,rr:'18px',ri:'10px'}];
+$('skinv').innerHTML=homeView();$('skinc').innerHTML=cov(0);
+$('bub').innerHTML=skins.map(k=>`<i style="background:#${k.b}"></i>`).join('');$('dots').innerHTML=skins.map(()=>'<i></i>').join('');
+const layers=[...$('bub').children],top_=document.querySelector('header'),lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=v=>v*v*(3-2*v);
+let shown=-1,due=0;
+function skin(i){
+  if(i===shown)return;shown=i;const k=skins[i],st=$('stage').style;
+  for(const c of['m','sb','p','k','t','su','b'])st.setProperty('--'+c,'#'+k[c]);
+  for(const c of['hf','bf','rr','ri'])st.setProperty('--'+c,k[c]);
+  for(const x of[st,top_.style]){x.setProperty('--field','#'+k.b);x.setProperty('--on','#'+k.m)}
+  $('tn').textContent=k.n;$('td').textContent=k.d;$('arct').textContent=`Spicetube \u2022 ${k.n} \u2022 Spicetube \u2022 ${k.n} \u2022`;
+  [...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));
+}
+/* one screen to grow, 0.8 for each change; the last theme stays put while the FAQ slides over it */
+function themes(){
+  due=0;top_.classList.toggle('sc',scrollY>8);
+  if($('site').hidden)return top_.classList.remove('th');
+  const H=innerHeight,p=-$('themes').getBoundingClientRect().top/H,sheet=$('faq').getBoundingClientRect().top,over=sheet<50,near=p>-1.1&&!over;$('faq').style.borderRadius=`${lim(sheet/240)*44}px ${lim(sheet/240)*44}px 0 0`;$('stage').classList.toggle('off',!near);
+  if(!near)return top_.classList.remove('th');
+  const grow=calm?+(p>-.05):ease(lim(p)),small=($('disc').offsetWidth*.62)/$('bub').offsetWidth;
+  $('bub').style.transform=`scale(${small*lim(p+1)+(1.02-small)*grow})`;
+  const at=lim((p-1)/.8,0,skins.length-1),i=Math.floor(at),k=calm?+(at-i>.6):ease(lim((at-i-.4)/.6));
+  layers.forEach((l,j)=>l.style.transform=`scale(${j<=i?1:j===i+1?Math.max(k*k,k>0?.045:0):0})`);
+  skin(k>.45?i+1:i);
+  const inn=lim((grow-.45)/.4);
+  $('disc').style.transform=`scale(${.5+.5*grow}) rotate(${p*20}deg)`;
+  $('intro').style.opacity=p<1?1-lim(grow/.3):0;
+  $('show').style.opacity=inn;$('show').style.transform=`translateY(${(1-inn)*60}px)`;$('dots').style.opacity=inn;
+  top_.classList.toggle('th',grow>.72);if(grow>.02)top_.classList.remove('sc');
+}
+const tick=()=>{due||=requestAnimationFrame(themes)};addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);themes();
+
+/* every theme: picture in themes/, its two main colours, name, categories, and for other people's themes who made it and where */
+const looks=[
+ ["magazine-ink","12110f","e9523f","Magazine Ink","full dark red"],
+ ["neon-cyan","040b12","28e7ff","Neon Cyan","full dark green"],
+ ["soft-lavender","1a1625","c9b1ff","Soft Lavender","full dark blue"],
+ ["pop-art-bubblegum","ffc4e1","8a1fb0","Pop Art Bubblegum","full light blue"],
+ ["gallery-charcoal","191a1c","e6d3b1","Gallery Charcoal","full dark yellow"],
+ ["retro-desktop-classic","c0c0c0","000080","Retro Desktop Classic","full light blue"],
+ ["terminal-amber","0b0805","ffb000","Terminal Amber","full dark yellow"],
+ ["floating-panels-black","000000","1ed760","Floating Panels Black","full dark green"],
+ ["catppuccin-mocha","1e1e2e","cba6f7","Catppuccin Mocha","dark blue"],
+ ["nord","2e3440","88c0d0","Nord","dark blue"],
+ ["dracula","282a36","ff79c6","Dracula","dark red"],
+ ["catppuccin-latte","eff1f5","8839ef","Catppuccin Latte","light blue"],
+ ["gruvbox","282828","fe8019","Gruvbox","dark yellow"],
+ ["tokyo-night","1a1b26","7aa2f7","Tokyo Night","dark blue"],
+ ["rose-pine","191724","ebbcba","Rose Pine","dark red"],
+ ["rose-pine-dawn","faf4ed","b4637a","Rose Pine Dawn","light red"],
+ ["spotify-green","121212","1db954","Spotify Green","dark green"],
+ ["midnight-black","000000","ffffff","Midnight Black","dark"],
+ ["one-dark","282c34","61afef","One Dark","dark blue"],
+ ["tokyo-day","e1e2e7","2e65c9","Tokyo Day","light blue"],
+ ["magazine-moss","10140e","b6cf7a","Magazine Moss","full dark green"],
+ ["neon-lime","060b05","a6ff3d","Neon Lime","full dark green"],
+ ["soft-mint","12201b","9fe8c8","Soft Mint","full dark green"],
+ ["pop-art-lemonade","ffe45c","c2185b","Pop Art Lemonade","full light red"],
+ ["gallery-dusk","1e1a25","e8b9a0","Gallery Dusk","full dark yellow"],
+ ["retro-desktop-night-shift","2f2f36","8fb7ff","Retro Desktop Night Shift","full dark blue"],
+ ["terminal-green","060a07","4dff7c","Terminal Green","full dark green"],
+ ["floating-panels-clay","0f0a07","ff9b6a","Floating Panels Clay","full dark yellow"],
+ ["magazine-navy","0c1424","e8c468","Magazine Navy","full dark yellow"],
+ ["neon-orange","100805","ff8a2a","Neon Orange","full dark yellow"],
+ ["soft-peach","231815","ffb59b","Soft Peach","full dark yellow"],
+ ["pop-art-night","1b1830","ffd60a","Pop Art Night","full dark yellow"],
+ ["gallery-forest-room","16201a","c9d8a4","Gallery Forest Room","full dark green"],
+ ["retro-desktop-plum-office","cdbdd0","5b1a6b","Retro Desktop Plum Office","full light blue"],
+ ["terminal-ice","070b10","5ac8fa","Terminal Ice","full dark blue"],
+ ["floating-panels-midnight","070a16","7c9cff","Floating Panels Midnight","full dark blue"],
+ ["neon-pink","0b0512","ff4fd8","Neon Pink","full dark red"],
+ ["soft-sky","131c27","9fd0ff","Soft Sky","full dark blue"],
+ ["pop-art-sky","a9defc","b3261e","Pop Art Sky","full light red"],
+ ["gallery-white-wall","f7f7f5","2f2f33","Gallery White Wall","full light"],
+ ["retro-desktop-teal-desk","a9cccb","00595a","Retro Desktop Teal Desk","full light green"],
+ ["terminal-mono","0a0a0a","ffffff","Terminal Mono","full dark"],
+ ["floating-panels-plum","0e0710","e58cf0","Floating Panels Plum","full dark blue"],
+ ["by-modern","030303","ffffff","Modern","full dark others","walm-git","walm-git/Modern-YouTube-Music-Theme"],
+ ["by-nier-automata","0d0d0a","d7bd58","NieR Automata","full dark yellow others","anthonykour","anthonykour/NieR-Automata-Style-Theme"],
+ ["by-material-you","0a1615","65dfd1","Material You","full dark green others","PASSSALOT","PASSSALOT/materialyou-theme-for-pear-desktop"],
+ ["by-pear-dark","101114","a6c8ff","Pear Dark","full dark blue others","Insthic","Insthic/pear-dark-theme"],
+ ["by-white","030303","23ebc3","White","full dark green others","seba970423","seba970423/pear-desktop-white-theme"],
+ ["everforest","2d353b","a7c080","Everforest","dark green"],
+ ["kanagawa","1f1f28","7e9cd8","Kanagawa","dark blue"],
+ ["solarized-dark","002b36","2aa198","Solarized Dark","dark green"],
+ ["gruvbox-light","fbf1c7","af3a03","Gruvbox Light","light yellow"],
+ ["monokai","272822","a6e22e","Monokai","dark green"],
+ ["night-owl","011627","82aaff","Night Owl","dark blue"],
+ ["ayu-dark","0f1419","ffb454","Ayu Dark","dark yellow"],
+ ["solarized-light","fdf6e3","1f74b5","Solarized Light","light blue"],
+ ["synthwave","262335","ff7edb","Synthwave","dark red"],
+ ["cyberpunk","0d0221","fcee0a","Cyberpunk","dark yellow"],
+ ["ocean","0b1d2a","4dd0e1","Ocean","dark green"],
+ ["one-light","fafafa","3568d4","One Light","light blue"],
+ ["forest","141f17","7ccf8a","Forest","dark green"],
+ ["sunset","2a1520","ff8a5c","Sunset","dark yellow"],
+ ["cherry-blossom","241a21","ff9ec4","Cherry Blossom","dark red"],
+ ["github-light","ffffff","0969da","GitHub Light","light blue"],
+ ["coffee","221a16","d9a066","Coffee","dark yellow"],
+ ["crimson","170b0d","ff5c6c","Crimson","dark red"],
+ ["catppuccin-frappe","303446","ca9ee6","Catppuccin Frappe","dark blue"],
+ ["ayu-light","fcfcfc","b85c00","Ayu Light","light yellow"],
+ ["catppuccin-macchiato","24273a","c6a0f6","Catppuccin Macchiato","dark blue"],
+ ["rose-pine-moon","232136","ea9a97","Rose Pine Moon","dark red"],
+ ["tokyo-night-storm","24283b","7aa2f7","Tokyo Night Storm","dark blue"],
+ ["everforest-light","fdf6e3","5d7000","Everforest Light","light green"],
+ ["github-dark","0d1117","58a6ff","GitHub Dark","dark blue"],
+ ["ayu-mirage","1f2430","ffcc66","Ayu Mirage","dark yellow"],
+ ["kanagawa-dragon","181616","c4b28a","Kanagawa Dragon","dark yellow"],
+ ["kanagawa-lotus","f2ecbc","4d699b","Kanagawa Lotus","light blue"],
+ ["nightfox","192330","719cd6","Nightfox","dark blue"],
+ ["palenight","292d3e","c792ea","Palenight","dark blue"],
+ ["material-ocean","0f111a","84ffff","Material Ocean","dark green"],
+ ["nord-light","e5e9f0","466a94","Nord Light","light blue"],
+ ["horizon","1c1e26","e95678","Horizon","dark red"],
+ ["oxocarbon","161616","ee5396","Oxocarbon","dark red"],
+ ["vesper","101010","ffc799","Vesper","dark yellow"],
+ ["flexoki-light","fffcf0","ad5208","Flexoki Light","light yellow"],
+ ["poimandres","1b1e28","5de4c7","Poimandres","dark green"],
+ ["zenburn","3f3f3f","f0dfaf","Zenburn","dark yellow"],
+ ["cobalt","193549","ffc600","Cobalt","dark yellow"],
+ ["glacier","eaf4f9","1775a6","Glacier","light blue"],
+ ["shades-of-purple","2d2b55","fad000","Shades of Purple","dark yellow"],
+ ["tomorrow-night","1d1f21","81a2be","Tomorrow Night","dark blue"],
+ ["flexoki-dark","100f0f","da702c","Flexoki Dark","dark yellow"],
+ ["matcha-latte","f1f3e4","56751f","Matcha Latte","light green"],
+ ["iceberg","161821","84a0c6","Iceberg","dark blue"],
+ ["moonlight","212337","82aaff","Moonlight","dark blue"],
+ ["andromeda","23262e","00e8c6","Andromeda","dark green"],
+ ["peach-fuzz","fff0e8","c4501f","Peach Fuzz","light yellow"],
+ ["grape-soda","1d1030","b57bff","Grape Soda","dark blue"],
+ ["royal","14123a","ffcf56","Royal","dark yellow"],
+ ["sapphire","0a1a3a","4d9bff","Sapphire","dark blue"],
+ ["cotton-candy","fdf0fa","b5389a","Cotton Candy","light red"],
+ ["arctic-night","0e1a22","8fe3ff","Arctic Night","dark blue"],
+ ["mint-chip","1c2421","7df0c0","Mint Chip","dark green"],
+ ["emerald","06231b","2fdc95","Emerald","dark green"],
+ ["paper","f7f5f0","a63d2a","Paper","light red"],
+ ["matcha","1c2318","b4d37c","Matcha","dark green"],
+ ["olive","22231a","c3c25a","Olive","dark yellow"],
+ ["lemon","1b1a0f","ffe94a","Lemon","dark yellow"],
+ ["cream","fbf5e6","9a6212","Cream","light yellow"],
+ ["honey","241a0a","ffb92e","Honey","dark yellow"],
+ ["mango","2a160a","ff9f2e","Mango","dark yellow"],
+ ["terracotta","2a1813","e8815c","Terracotta","dark yellow"],
+ ["newspaper","f2f1ec","333333","Newspaper","light"],
+ ["rust","1f1410","d9693b","Rust","dark yellow"],
+ ["cherry-cola","220a10","f0526e","Cherry Cola","dark red"],
+ ["ruby","2a0714","ff3d71","Ruby","dark red"],
+ ["snow","ffffff","3f5bd6","Snow","light blue"],
+ ["rosewood","271419","e58a9b","Rosewood","dark red"],
+ ["bubblegum","2b1430","ff7ad9","Bubblegum","dark red"],
+ ["hot-pink","12060e","ff2d95","Hot Pink","dark red"],
+ ["spring","f1faee","2f7d3b","Spring","light green"],
+ ["vaporwave","1b1040","ff71ce","Vaporwave","dark red"],
+ ["aurora","0b1626","4df0b0","Aurora","dark green"],
+ ["galaxy","0d0a24","9d7bff","Galaxy","dark blue"],
+ ["lavender-field","f4f0fc","7446c4","Lavender Field","light blue"],
+ ["nebula","180c26","e36bff","Nebula","dark blue"],
+ ["deep-sea","04161f","21c7c7","Deep Sea","dark green"],
+ ["storm","1c232d","8fb4d9","Storm","dark blue"],
+ ["sunny-day","fffbe3","8f6a00","Sunny Day","light yellow"],
+ ["slate","1e2530","94a9c4","Slate","dark blue"],
+ ["graphite","1c1c1e","c0c0c8","Graphite","dark"],
+ ["halloween","150c06","ff7a1a","Halloween","dark yellow"],
+ ["sea-breeze","e9f8f6","0d7570","Sea Breeze","light green"],
+ ["christmas","0f1f15","e8474f","Christmas","dark red"],
+ ["autumn","21150e","e07b39","Autumn","dark yellow"],
+ ["desert","2b2119","e0b070","Desert","dark yellow"],
+ ["rose-quartz","fcf0f1","b63a5b","Rose Quartz","light red"],
+ ["espresso","15100d","c08a5e","Espresso","dark yellow"],
+ ["lava","140606","ff4b2b","Lava","dark red"],
+ ["toxic","0a1206","9dff3c","Toxic","dark green"],
+ ["matrix","020a04","00e84a","Matrix","dark green"],
+ ["blood-moon","190609","d9423f","Blood Moon","dark red"],
+ ["twilight","1a1730","ffa07a","Twilight","dark yellow"],
+ ["steel","15191c","6fb7c9","Steel","dark blue"],
+ ["teal","0a2224","3fd6c9","Teal","dark green"],
+ ["denim","18243a","7fa8e8","Denim","dark blue"],
+ ["lilac","221c2c","cfa8f5","Lilac","dark blue"],
+ ["candy-cane","1c0d12","ff5a6e","Candy Cane","dark red"],
+ ["arcade","101020","ff3864","Arcade","dark red"],
+ ["racing-red","0c0c0e","ff2a2a","Racing Red","dark red"],
+ ["gold","100e09","d9b13b","Gold","dark yellow"],
+ ["electric-blue","05081c","3d7bff","Electric Blue","dark blue"]];
+const kinds={'':'All',full:'Full makeovers',dark:'Dark',light:'Light',red:'Red and pink',yellow:'Orange and yellow',green:'Green and teal',blue:'Blue and purple',others:'Made by others'};
+let kind='',now=[];
+$('tcats').innerHTML=Object.entries(kinds).map(([k,n])=>`<button data-kind="${k}">${n}</button>`).join('')+'<input class="find" id="tfind" type="search" placeholder="Search themes" aria-label="Search themes">';
+function shots(){
+  const q=$('tfind').value.trim().toLowerCase(),l=now=looks.filter(t=>(!kind||t[4].split(' ').includes(kind))&&`${t[3]} ${t[4]} ${t[5]||''}`.toLowerCase().includes(q));
+  all('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+  $('shots').innerHTML=l.map(([f,,,n,,by,repo],i)=>`<article class="shot"><button class="see" data-see="${i}" aria-label="See ${n} larger"><img src="themes/${f}.webp" width="1440" height="900" loading="lazy" decoding="async" alt=""></button><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('')||'<p class="none">No theme matches. Try another word.</p>';
+}
+$('tcats').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.kind;shots()}};$('tfind').oninput=shots;shots();
+
+/* the large view: the picture grows out of its card, then each scroll brings the next theme forward */
+const V=$('viewer'),reel=$('reel'),rail=$('rail');let S=1,cur=-1,busy=0,first=0;
+const place=()=>{
+  busy=0;if(!V.open)return;
+  const at=reel.scrollTop/S,i=Math.min(now.length-1,Math.max(0,Math.round(at)));
+  for(let j=Math.max(0,i-2);j<=Math.min(now.length-1,i+2);j++){
+    const a=reel.children[j],d=Math.min(1,Math.abs(j-at)),im=a.querySelector('img');
+    if(!im.src)im.src=`themes/${now[j][0]}.webp`;
+    a.style.transform=calm?'':`scale(${1-.2*d})`;a.style.opacity=1-.7*d;
+  }
+  [...rail.children].forEach((b,j)=>{
+    const d=j-at,n=Math.abs(d),far=n>7;b.style.visibility=far?'hidden':'';if(far)return;
+    b.style.transform=`translateY(${d*54+Math.max(-1,Math.min(1,d))*12}px) scale(${Math.max(.55,1.15-.35*Math.min(n,1)-.04*n)})`;b.style.opacity=n<.5?1:Math.max(.12,.62-.08*n);
+  });
+  if(i!==cur){rail.children[cur]?.removeAttribute('aria-current');rail.children[cur=i].setAttribute('aria-current','true')}
+};
+const look=()=>{busy||=requestAnimationFrame(place)},to=(i,smooth)=>reel.scrollTo({top:i*S,behavior:smooth&&!calm&&Math.abs(i-cur)<6?'smooth':'instant'});
+const fit=()=>{S=reel.firstElementChild?.offsetHeight||1};
+function grow(im,from,back){
+  if(calm||!from?.width)return;
+  const b=im.getBoundingClientRect(),k=[{transform:`translate(${from.left-b.left}px,${from.top-b.top}px) scale(${from.width/b.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}];
+  return im.animate(back?k.reverse():k,{duration:back?320:520,easing:'cubic-bezier(.3,.1,.1,1)',fill:back?'forwards':'none'});
+}
+function see(i){
+  const from=document.querySelector(`[data-see="${i}"] img`).getBoundingClientRect();
+  reel.innerHTML=now.map(([f,,,n,,by,repo])=>`<article class="big"><img width="1440" height="900" alt="YouTube Music with the ${n} theme"><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('');
+  rail.innerHTML=now.map(([,m,b,n],j)=>`<button data-to="${j}" tabindex="-1" title="${n}"><i style="background:linear-gradient(135deg,#${m} 50%,#${b} 51%)"></i><span>${n}</span></button>`).join('');
+  try{history.pushState({to:'looks',look:1},'')}catch{}
+  cur=-1;first=aim=i;V.showModal();document.documentElement.style.overflow='hidden';fit();to(i);place();reel.focus();
+  grow(reel.children[i].querySelector('img'),from);
+}
+async function unsee(){
+  if(!V.open||V.classList.contains('out'))return;
+  const card=document.querySelector(`[data-see="${cur}"] img`),im=reel.children[cur].querySelector('img');
+  if(cur!==first)card?.scrollIntoView({block:'center',behavior:'instant'});V.classList.add('out');for(const a of reel.children)if(a!==reel.children[cur])a.style.visibility='hidden';
+  await grow(im,card?.getBoundingClientRect(),true)?.finished;
+  V.classList.remove('out');V.close();
+}
+V.addEventListener('close',()=>{document.documentElement.style.overflow='';document.querySelector(`[data-see="${cur}"]`)?.focus({preventScroll:true})});
+const leave=()=>{if(history.state?.look)history.back();else unsee()};
+V.addEventListener('cancel',e=>{e.preventDefault();leave()});$('shut').onclick=leave;
+$('shots').onclick=e=>{const b=e.target.closest('.see');if(b)see(+b.dataset.see)};
+/* one flick or one notch of the wheel moves one theme; the slowing-down tail of a trackpad flick doesn't count */
+let aim=0,acc=0,then=0,stepped=0,was=0;
+const turn=d=>{if(performance.now()-stepped>700)aim=cur;stepped=performance.now();to(aim=Math.min(now.length-1,Math.max(0,aim+d)),true)};
+reel.addEventListener('wheel',e=>{
+  if(e.ctrlKey)return;e.preventDefault();
+  const t=performance.now(),dy=e.deltaY*(e.deltaMode===1?30:1),a=Math.abs(dy),fresh=t-then>160,tail=!fresh&&a<was;
+  if(fresh)acc=0;then=t;was=a;if(tail||t-stepped<420)return;
+  acc+=dy;if(Math.abs(acc)>=30){turn(Math.sign(acc));acc=0}
+},{passive:false});
+rail.onclick=e=>{const b=e.target.closest('button');if(b)to(+b.dataset.to,true)};
+reel.addEventListener('scroll',look,{passive:true});addEventListener('resize',()=>{if(V.open){const i=cur;fit();to(i);look()}});
+V.addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,ArrowRight:1,ArrowUp:-1,PageUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();turn(d)}});
+
+/* every extension: name, what it does, icon */
+const exts={
+ 'Lyrics and looks':[
+  ['Synced Lyrics','Lyrics that follow the song. Click a line to jump to it.','M4 6h11M4 11h8M4 16h6M18 6v10M18 6l3 1'],
+  ['Full App Display','A full-window view with large artwork and controls.','M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'],
+  ['Mini Player','A small window that stays on top of your other apps.','M3 5h18v14H3zM12 12h6v4h-6z'],
+  ['Dynamic Colors','Recolours the app to match the album cover.','M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z'],
+  ['Glass','A see-through look with the blurred cover behind the app.','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'],
+  ['Spotify Player Bar','Rearranges the player bar like Spotify’s.','M3 14h18v6H3zM7 17h3M14 17h3M3 9h18M3 4h18'],
+  ['Rotating Cover Art','Turns the artwork into a spinning record.','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],
+  ['Rounded Artwork','Softer corners on every album cover.','M9 4h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z'],
+  ['Slim Scrollbar','Thin scrollbars that match your theme.','M12 3v18M12 7v6M8 6l4-3 4 3M8 18l4 3 4-3'],
+  ['Hide Comments Tab','Removes Comments from the now playing page.','M4 5h16v11H9l-5 4zM8 8l8 5']],
+ 'Sound and playback':[
+  ['Equalizer','Six bands, with presets such as Bass Boost and Vocal.','M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 8h4'],
+  ['Audio Quality','Shows the sound quality you’re really getting.','M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2'],
+  ['Volume Percentage','Shows the exact volume while you change it.','M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12'],
+  ['Playback Speed','Play songs from 0.5x to 2x speed.','M4 17a8.500 8.500 0 1 1 16 0M12 14l4-5'],
+  ['Sleep Timer','Fades out and pauses after the time you set.','M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z'],
+  ['Loopy Loop','Loops the part of a song you choose.','M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3'],
+  ['Shuffle+','A truly random shuffle of everything up next.','M3 7h4l10 10h4l-3-3M21 17l-3 3M3 17h4l3-3M14 10l3-3h4l-3-3M21 7l-3 3'],
+  ['Never Pause','Answers “Are you still listening?” for you.','M8 5l11 7-11 7zM4 5v14'],
+  ['Phone Sync','Control the computer from YouTube Music on your phone.','M7 3h10v18H7zM11 18h2']],
+ 'Skip what you don’t want':[
+  ['Skip Non-Music Parts','Jumps over talking and long intros in music videos.','M5 5l8 7-8 7zM18 5v14'],
+  ['Auto Skip Video','Plays only official audio, not music videos.','M3 6h12v12H3zM15 11l6-4v10l-6-4'],
+  ['Auto Skip Explicit','Skips songs marked as explicit.','M4 4h16v16H4zM14 8h-4v8h4M10 12h3'],
+  ['Trashbin','Bin a song or artist and it’s always skipped.','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5']],
+ 'Playlists and library':[
+  ['Playlist Folders','Sort the playlists in your sidebar into folders.','M3 6h7l2 2h9v11H3z'],
+  ['Playlist Sort and Filter','Search and sort any playlist, then play it that way.','M4 6h16M7 12h10M10 18h4'],
+  ['Save to Several Playlists','Add a song to many playlists in one go.','M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7'],
+  ['Bookmark','Save a page, a song or a moment in a song.','M6 4h12v17l-6-4-6 4z'],
+  ['Listening Stats','Your top songs and artists, kept on your computer.','M5 20v-8M12 20V4M19 20v-5']],
+ 'Shortcuts':[
+  ['Quick Search','Press Cmd+K or Ctrl+K, type a song, press Enter.','M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21'],
+  ['Keyboard Shortcuts','Play, like, skip and scroll without the mouse.','M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8'],
+  ['Copy Song Link','Copies a clean link to any song.','M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'],
+  ['Song Notifications','Tells you what’s playing while you’re in another app.','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4']]};
+let cat='';
+function minis(){
+  const list=Object.entries(exts).flatMap(([c,l])=>!cat||c===cat?l:[]);
+  $('cats').innerHTML=['',...Object.keys(exts)].map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${c||'All'}</button>`).join('');
+  $('minis').innerHTML=list.map(([n,d,p],i)=>`<article class="mini" style="--n:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg><h2>${n}</h2><p>${d}</p></article>`).join('');
+}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.cat;minis();document.querySelector(`[data-cat="${cat}"]`).focus({preventScroll:true})}};
+minis();
+
+const ways={
+ mac:{cmd:'curl -fsSL https://spicetube-website.vercel.app/install.sh | bash',steps:['Open Terminal from Spotlight.','Paste the command and press Return.','Sign in to Google once.'],note:'Spicetube opens as its own app. Run the command again to update.'},
+ win:{cmd:'irm https://spicetube-website.vercel.app/install.ps1 | iex',steps:['Open PowerShell from the Start menu.','Paste the command and press Enter.','Sign in to Google once.'],note:'Spicetube opens from the Start menu. Run the command again to update.'},
+ chrome:{steps:['Unzip the file and move the folder to Documents.','In <code>chrome://extensions</code>, turn on Developer mode.','Click Load unpacked and choose the Spicetube folder.','Under Details, turn on Allow User Scripts.','Reload YouTube Music.'],note:'This adds Spicetube to the Chrome you already use. For Phone Sync, also get the phone helper for <a href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.pkg">Mac</a> or <a href="https://github.com/necromancer302323/spicetube/releases/latest/download/SpicetubeConnect.exe">Windows</a>. <a href="https://github.com/necromancer302323/spicetube#phone-sync">How it works</a>'}};
+let os=/Win/.test(navigator.platform)?'win':'mac';
+function way(){const w=ways[os];all('.os button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os));$('cmd').hidden=$('copy').hidden=!w.cmd;$('zip').hidden=!!w.cmd;$('code').textContent=w.cmd||'';$('steps').innerHTML=w.steps.map(s=>`<li>${s}</li>`).join('');$('note').innerHTML=w.note;$('copy').textContent='Copy the command'}
+document.querySelector('.os').onclick=e=>{const b=e.target.closest('button');if(b){os=b.dataset.os;way()}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(ways[os].cmd);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'));$('copy').textContent='Selected, now copy it'}};
+way();
+if(/^#(install|update|phone)$/.test(location.hash))go('get',true);
+}
+</script>
 </body>
 </html>
