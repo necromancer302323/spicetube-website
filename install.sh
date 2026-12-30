@@ -65,7 +65,8 @@ main() {
   if [ -n "$1" ] && [ "$1" != "$B" ]; then echo "$(name "$1" | grep . || echo "$1") can't be used for Spicetube on this Mac, so it will use $N."; else echo "Spicetube will use $N."; fi
   T=$(mktemp -d); trap "rm -rf '$T'" EXIT
   echo "Downloading Spicetube…"
-  curl -fL --progress-bar "${SPICETUBE_ZIP:-https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip}" -o "$T/s.zip"
+  # From the website first: some networks take over a minute to reach GitHub's download servers
+  curl -fL --connect-timeout 10 --progress-bar "${SPICETUBE_ZIP:-https://spicetube-website.vercel.app/Spicetube-Mac.zip}" -o "$T/s.zip" || curl -fL --progress-bar https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip -o "$T/s.zip"
   ditto -x -k "$T/s.zip" "$T/new"
   [ -f "$T/new/extension/manifest.json" ] || { echo "The download is incomplete. Try again."; exit 1; }
   mkdir -p "$H" "$HOME/Library/LaunchAgents"
