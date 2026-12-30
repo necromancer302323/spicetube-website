@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Spicetube
 // @namespace    spicetube
-// @version      0.12.1
+// @version      0.12.2
 // @description  Extensions, themes and snippets for YouTube Music.
 // @match        https://music.youtube.com/*
 // @run-at       document-start
