@@ -15,9 +15,9 @@
       opera = 'Opera', 'Programs\Opera\opera.exe', "$env:APPDATA\Opera Software\Opera Stable"
       firefox = 'Firefox', 'Mozilla Firefox\firefox.exe', '' }
     $find = { param($b) if ($b -and $browsers.Contains($b)) { $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA | Where-Object { $_ } | ForEach-Object { "$_\$($browsers[$b][1])" } | Where-Object { Test-Path $_ } | Select-Object -First 1 } }
-    # The browser asked for, else the one from last time, else the first one there is
+    # The browser asked for, else the one from last time (Firefox has its own command), else the first one there is
     $last = if (Test-Path "$app\browser") { "$(Get-Content "$app\browser" -TotalCount 1)".Trim() }
-    $browser = @($env:SPICETUBE_BROWSER, $last) + @($browsers.Keys) | Where-Object { & $find $_ } | Select-Object -First 1
+    $browser = @($env:SPICETUBE_BROWSER, $(if ($last -ne 'firefox') { $last })) + @($browsers.Keys) | Where-Object { & $find $_ } | Select-Object -First 1
     if (-not $browser) { throw "Spicetube needs Chrome, Edge, Brave, Vivaldi, Opera or Firefox. Install one of them and run this again." }
     $exe = & $find $browser; $name, $null, $data = $browsers[$browser]
     if ($env:SPICETUBE_BROWSER -and $env:SPICETUBE_BROWSER -ne $browser) { Write-Host "$env:SPICETUBE_BROWSER can't be used for Spicetube on this computer, so it will use $name." } else { Write-Host "Spicetube will use $name." }

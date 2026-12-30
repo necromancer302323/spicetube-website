@@ -7,13 +7,15 @@
 name() { case "$1" in chrome) echo "Google Chrome" ;; edge) echo "Microsoft Edge" ;; brave) echo "Brave Browser" ;; vivaldi) echo Vivaldi ;; opera) echo Opera ;; firefox) echo Firefox ;; safari) echo Safari ;; esac; }
 data() { case "$1" in chrome) echo Google/Chrome ;; edge) echo "Microsoft Edge" ;; brave) echo BraveSoftware/Brave-Browser ;; vivaldi) echo Vivaldi ;; opera) echo com.operasoftware.Opera ;; esac; }
 has() { local N; N=$(name "$1"); [ -n "$N" ] && { [ -d "/Applications/$N.app" ] || [ -d "$HOME/Applications/$N.app" ]; }; }
+# Gives up on a download that stalls for 15 seconds, and tries again
+get() { curl -fL --connect-timeout 10 --speed-limit 1000 --speed-time 15 --retry 2 "$@"; }
 go() { [ -n "$SPICETUBE_NO_OPEN" ] || open "$@"; } # fails if the program isn't there
 step() { echo; echo "$1"; [ -n "$SPICETUBE_NO_OPEN" ] || { printf "Press Return when that's done. "; read -r _ < /dev/tty; }; }
 # Puts Spicetube into the folder where the Userscripts app keeps its scripts. macOS may ask whether Terminal may access data from other apps.
 scripts() { echo "$HOME/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts"; }
 put() {
   local D K; D=$(scripts)
-  curl -fsSL "${SPICETUBE_SCRIPT:-https://spicetube-website.vercel.app/spicetube.user.js}" -o "$1/s.js" && grep -q "^// @name  *Spicetube" "$1/s.js" || return 1
+  get -sS "${SPICETUBE_SCRIPT:-https://spicetube-website.vercel.app/spicetube.user.js}" -o "$1/s.js" && grep -q "^// @name  *Spicetube" "$1/s.js" || return 1
   for K in $(seq 20); do if [ -d "${D%/scripts}" ]; then break; fi; sleep 1; done
   [ -d "${D%/scripts}" ] && mkdir -p "$D" 2>/dev/null && cp "$1/s.js" "$D/Spicetube.user.js" 2>/dev/null
 }
@@ -65,20 +67,21 @@ main() {
     rm -rf "$AGENT" "$HOME/Applications/Spicetube.app" "$H"
     echo "Spicetube's files were removed. If it's still listed on your browser's extensions page, press Remove there."; exit
   fi
-  if [ "$1" = update ]; then shift; [ -f "$H/browser" ] || { echo "Spicetube isn't installed yet, so this installs it."; }; fi
+  local LAST BEFORE; LAST=$(cat "$H/browser" 2>/dev/null || true); BEFORE=$LAST
+  if [ "$1" = update ]; then shift; [ -f "$H/browser" ] || { echo "Spicetube isn't installed yet, so this installs it."; }
+  else case "$LAST" in firefox|safari) LAST= ;; esac; fi # without a name, the command is the one for Chrome and its relatives
   # The browser asked for, else the one from last time, else the first one there is
-  for K in "$1" "$(cat "$H/browser" 2>/dev/null || true)" chrome edge brave vivaldi opera firefox safari; do if has "$K"; then B=$K; break; fi; done
+  for K in "$1" "$LAST" chrome edge brave vivaldi opera firefox safari; do if has "$K"; then B=$K; break; fi; done
   N=$(name "$B")
   if [ -n "$1" ] && [ "$1" != "$B" ]; then echo "$(name "$1" | grep . || echo "$1") can't be used for Spicetube on this Mac, so it will use $N."; else echo "Spicetube will use $N."; fi
   T=$(mktemp -d); trap "rm -rf '$T'" EXIT
   echo "Downloading Spicetube…"
   # From the website first: some networks take over a minute to reach GitHub's download servers
-  curl -fL --connect-timeout 10 --progress-bar "${SPICETUBE_ZIP:-https://spicetube-website.vercel.app/Spicetube-Mac.zip}" -o "$T/s.zip" || curl -fL --progress-bar https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip -o "$T/s.zip"
+  get --progress-bar "${SPICETUBE_ZIP:-https://spicetube-website.vercel.app/Spicetube-Mac.zip}" -o "$T/s.zip" || get --connect-timeout 90 --speed-time 90 --progress-bar https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip -o "$T/s.zip"
   ditto -x -k "$T/s.zip" "$T/new"
   [ -f "$T/new/extension/manifest.json" ] || { echo "The download is incomplete. Try again."; exit 1; }
   mkdir -p "$H" "$HOME/Library/LaunchAgents"
-  local BEFORE; BEFORE=$(cat "$H/browser" 2>/dev/null || true)
-  case "$B" in firefox|safari) ;; *) rm -rf "$H/extension"; mv "$T/new/extension" "$H/" ;; esac
+  case "$B" in firefox|safari) [ -d "$H/extension" ] ;; esac && { rm -rf "$H/extension"; mv "$T/new/extension" "$H/"; } || true
   if [ -f /Library/LaunchAgents/app.spicetube.connect.plist ]; then
     [ "$B" = safari ] && [ "$(plutil -extract CFBundleShortVersionString raw "/Library/Application Support/Spicetube/Spicetube Connect.app/Contents/Info.plist" 2>/dev/null)" = 1.0 ] && echo "Your Phone Sync helper is too old for Safari. Get SpicetubeConnect.pkg from the website again." || echo "Phone Sync's helper is already installed."
   else
@@ -95,6 +98,7 @@ P
     launchctl bootstrap "$ME" "$AGENT" && echo "Phone Sync is ready." || echo "Phone Sync will be ready after your next login."
   fi
   [ -d "$HOME/Applications/Spicetube.app" ] && echo "You no longer need the Spicetube app in the Applications folder inside your home folder. You can move it to the Trash."
+  if [ "$B" != safari ] && [ -d /Applications/Userscripts.app ] && [ -f "$(scripts)/Spicetube.user.js" ] && put "$T"; then echo "Spicetube in Safari is updated too. There, click </> on YouTube Music once, then reload the page."; fi
   case "$B" in firefox|safari) script "$B" "$BEFORE" "$T"; echo "$B" > "$H/browser"; exit ;; esac
   echo "$B" > "$H/browser"
   # The browser lists the folders of added extensions in its settings
