@@ -10,7 +10,9 @@ has() { local N; N=$(name "$1"); [ -n "$N" ] && { [ -d "/Applications/$N.app" ] 
 # Gives up on a download that stalls for 15 seconds, and tries again
 get() { curl -fL --connect-timeout 10 --speed-limit 1000 --speed-time 15 --retry 2 "$@"; }
 go() { [ -n "$SPICETUBE_NO_OPEN" ] || open "$@"; } # fails if the program isn't there
-step() { echo; echo "$1"; [ -n "$SPICETUBE_NO_OPEN" ] || { printf "Press Return when that's done. "; read -r _ < /dev/tty; }; }
+# SPICETUBE_GUI: started by the "Install Spicetube" app (app.applescript), so questions are windows instead of text. Stop ends with 3.
+ask() { osascript -e 'on run a' -e 'activate' -e 'display dialog (item 1 of a) with title "Install Spicetube" buttons {"Stop", item 2 of a} default button 2 cancel button 1 with icon note' -e 'end run' "$1" "$2" >/dev/null 2>&1; }
+step() { echo; echo "$1"; if [ -n "$SPICETUBE_GUI" ]; then ask "$1" Done || exit 3; return; fi; [ -n "$SPICETUBE_NO_OPEN" ] || { printf "Press Return when that's done. "; read -r _ < /dev/tty; }; }
 # Puts Spicetube into the folder where the Userscripts app keeps its scripts. macOS may ask whether Terminal may access data from other apps.
 scripts() { echo "$HOME/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts"; }
 put() {
@@ -117,12 +119,28 @@ P
   if added; then echo "Spicetube is $([ -n "$SHARED" ] && echo "already in $N and up to date" || echo updated). Opening YouTube Music…"
   else
     # A browser only accepts an extension from outside its store from the person using it, so these two steps can't be done here
-    osascript -e "tell application \"$N\"" -e activate -e "if (count windows) = 0 then make new window" -e 'tell window 1 to make new tab with properties {URL:"chrome://extensions/"}' -e 'end tell' >/dev/null 2>&1 || echo "Open $N and type this in its address bar: chrome://extensions"
+    osascript -e "tell application \"$N\"" -e activate -e "if (count windows) = 0 then make new window" -e 'tell window 1 to make new tab with properties {URL:"chrome://extensions/"}' -e 'end tell' >/dev/null 2>&1 || K="Open $N and type this in its address bar: chrome://extensions"
+    case "$K" in Open*) echo "$K" ;; *) K= ;; esac
     sleep 1; open -R "$H/extension"
     echo; echo "Two steps left, in $N:"
     echo "  1. Turn on Developer mode, $([ "$B" = edge ] && echo "in the menu on the left" || echo "in the top right corner") of the Extensions page."
     echo "  2. Drag the folder called \"extension\" from the Finder window onto that page."
     echo; echo "Waiting for Spicetube to be added… (Ctrl+C to stop)"
+    if [ -n "$SPICETUBE_GUI" ]; then # the window stays until the folder is added, and closes by itself
+      L="${K:+$K
+
+}1. In $N, turn on Developer mode, $([ "$B" = edge ] && echo "in the menu on the left" || echo "in the top right corner") of the Extensions page.
+
+2. Drag the folder called \"extension\" from the Finder window onto that page.
+
+This window closes by itself when that's done."
+      until added; do
+        ask "$L" "I did both" & K=$!
+        while kill -0 $K 2>/dev/null; do if added; then pkill -P $K || true; break; fi; sleep 1; done
+        wait $K || added || exit 3
+        sleep 2
+      done
+    fi
     for K in $(seq 600); do if added; then break; fi; sleep 1; done
     added || { echo "Not added yet. Run the same command again to go on."; exit 1; }
     echo "Spicetube is added. Opening YouTube Music…"

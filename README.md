@@ -6,7 +6,7 @@ A plain static site. No build step and nothing to install.
 - `themes/`: screenshots of YouTube Music with each theme: `name.webp` (large) and `name-960.webp` (for the cards)
 - `privacy.html`: the privacy policy
 - `Spicetube-Mac.zip`: what `install.sh` downloads. Copy it here from `site/` for every release
-- `install.sh`, `install.ps1`: the one-command installers
+- `Install-Spicetube.zip` (Mac) and `Install-Spicetube.cmd` (Windows): the Download button. They run `install.sh` and `install.ps1`, which also work as a command. Copy the zip from `site/` and the rest from `install/`
 - `spicetube.user.js`, `spicetube.meta.js`: Spicetube for Firefox and Safari, built by `install/userscript.mjs` in the spicetube repo
 - `favicon.svg`: the tab icon
 
