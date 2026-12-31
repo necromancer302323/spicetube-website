@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--glow:58vw 52svh at 84% 48svh;--rose:#e00000;--ink:#160706;--soft:#5e4340;--line:#efc8c2;--card:#fff;--app:#050505;--gold:#ff3a30;--hot:linear-gradient(95deg,#ff0000 20%,#c40000);--nav:68px;--foot:58px;--ease:cubic-bezier(.34,1.45,.64,1)}
+:root{--glow:58vw 52svh at 84% 48svh;--rose:#e00000;--ink:#160706;--soft:#5e4340;--line:#efc8c2;--card:#fff;--app:#050505;--gold:#ff3a30;--hot:linear-gradient(95deg,#ff0000 20%,#c40000);--nav:68px;--foot:112px;--ease:cubic-bezier(.34,1.45,.64,1)}
 *{box-sizing:border-box;min-width:0}
 html{background:#fff5f3;scroll-padding-top:var(--nav);overflow-anchor:none}
 body{margin:0;color-scheme:light;background:radial-gradient(var(--glow),#ff0000a6,#ff0a008c 30%,#ff1f1050 58%,#ff3a2a1c 80%,#ff3a2a00),linear-gradient(#ffebe7,#fff5f3 1100px);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -42,8 +42,9 @@ header .wrap{height:var(--nav);display:flex;align-items:center;gap:26px}
 header button{min-height:44px;font-weight:600}header button:hover{text-decoration:underline;text-underline-offset:5px}
 header .btn{min-height:44px;padding:0 20px}
 
-/* each part fills the screen under the bar */
-section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;padding-block:20px}
+/* each part is as tall as what is in it */
+main{min-height:calc(100svh - var(--nav) - var(--foot))}
+section{display:flex;padding-block:clamp(20px,3.5svh,36px)}
 
 /* hero */
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,4vw,60px);align-items:center}
@@ -99,15 +100,15 @@ section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;pad
 }
 .side em{font-style:normal}
 
-/* extensions: heading and grid share one screen */
-.ext .wrap{display:flex;flex-direction:column;gap:20px;height:calc(100svh - var(--nav) - 40px);min-height:590px;max-height:800px}
+/* extensions: always three rows of four on a computer */
+.ext{padding-top:clamp(56px,11svh,120px)}.ext .wrap{display:flex;flex-direction:column;gap:20px}
 .head{display:flex;justify-content:space-between;align-items:end;gap:6px 40px;flex-wrap:wrap}.head p{color:var(--soft)}
-.grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .card{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:opacity .35s,transform .5s var(--ease)}
 .card.pre{opacity:0;transform:translateY(40px) scale(.8)}
 .card:hover{transform:translateY(-4px)}
 .card>div:last-child{padding:11px 18px 13px}.card h3{font-size:18px;font-weight:700}.card p{font-size:15px;line-height:1.35;color:var(--soft);margin-top:3px}
-.pic{flex:1;position:relative;overflow:hidden;display:grid;place-items:center;background:var(--app);color:#fff;font:500 13px/1.3 "Instrument Sans",sans-serif;--o:0s}
+.pic{height:clamp(112px,15.5svh,160px);position:relative;overflow:hidden;display:grid;place-items:center;background:var(--app);color:#fff;font:500 13px/1.3 "Instrument Sans",sans-serif;--o:0s}
 .pic small{color:#bbb;font-size:13px;display:block}
 /* the pictures only move while this part is on screen */
 .ext:not(.live) *,.ext:not(.live) *::before,.ext:not(.live) *::after{animation-play-state:paused!important}
@@ -135,8 +136,18 @@ section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;pad
 .a-fo{width:166px;display:grid;gap:5px}.a-fo span{display:flex;gap:9px;align-items:center;padding:5px 11px;border-radius:8px;background:#2a2a2a}.a-fo svg{color:var(--gold)}.a-fo span+span{animation:drop 6s var(--w) infinite var(--ease)}
 @keyframes drop{0%,8%{transform:translateX(60px) rotate(5deg);opacity:0}20%,88%{transform:translateX(16px);opacity:1}100%{transform:translateX(16px);opacity:0}}
 
+.a-so{width:min(190px,86%);display:grid;gap:6px}.a-so>span{display:flex;gap:9px;align-items:center;height:24px}.a-so .cov{width:24px;border-radius:5px}.a-so>span:nth-child(1){animation:so1 6s infinite var(--ease)}.a-so>span:nth-child(2){animation:so2 6s infinite var(--ease)}.a-so>span:nth-child(3){animation:so3 6s infinite var(--ease)}
+@keyframes so1{0%,20%,100%{transform:none}30%,90%{transform:translateY(60px)}}@keyframes so2{0%,20%,100%{transform:none}30%,90%{transform:translateY(-30px)}}@keyframes so3{0%,20%,100%{transform:none}30%,90%{transform:translateY(-30px)}}
+.a-sh{display:flex;gap:10px}.a-sh .cov{width:44px;animation:sh1 6s infinite var(--ease)}.a-sh .cov:nth-child(2){animation-name:sh2}.a-sh .cov:nth-child(3){animation-name:sh3}.a-sh .cov:nth-child(4){animation-name:sh4}
+@keyframes sh1{0%,12%,100%{transform:none}25%,50%{transform:translateX(108px)}63%,88%{transform:translateX(54px)}}@keyframes sh2{0%,12%,100%{transform:none}25%,50%{transform:translateX(-54px)}63%,88%{transform:translateX(108px)}}@keyframes sh3{0%,12%,100%{transform:none}25%,50%{transform:translateX(54px)}63%,88%{transform:translateX(-108px)}}@keyframes sh4{0%,12%,100%{transform:none}25%,50%{transform:translateX(-108px)}63%,88%{transform:translateX(-54px)}}
+.a-ph{display:flex;align-items:flex-end;gap:14px}.a-ph div{background:#2a2a2a;border:2px solid #5a5a5a;border-radius:9px;padding:9px;display:grid;gap:7px;place-items:center}.a-ph div:first-child{width:112px}.a-ph div:last-child{width:50px;border-radius:11px;padding:8px 7px}.a-ph .cov{width:34px;border-radius:6px}.a-ph u{display:block;width:100%;height:3px;border-radius:2px;background:#4d4d4d;overflow:hidden}.a-ph u::after{content:"";display:block;height:100%;background:var(--gold);transform-origin:left;animation:fill 6s linear infinite}
+.a-np{background:#2a2a2a;border-radius:13px;padding:11px 16px;text-align:center;animation:np 5s infinite}.a-np b{display:block;margin:8px auto 0;width:58px;border-radius:12px;background:#fff;color:#000;padding:3px 0;animation:npb 5s infinite}
+@keyframes np{0%{opacity:0;transform:scale(.85)}10%,48%{opacity:1;transform:none}56%,100%{opacity:0;transform:scale(.85)}}@keyframes npb{0%,36%{background:#fff;transform:none}42%,100%{background:var(--gold);transform:scale(.9)}}
+.a-im{display:flex;align-items:center;gap:12px}.a-im>svg{color:var(--gold);width:22px;height:22px;transform:rotate(-90deg)}.a-im div{display:grid;gap:7px}.a-im i{display:block;width:66px;height:16px;border-radius:5px;background:#3a3a3a;position:relative}.a-im i::before{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#1ed760}.a-im div+svg+div i::before{background:var(--gold)}.a-im div+svg+div i{animation:im 6s var(--w) infinite var(--ease)}
+@keyframes im{0%,10%{opacity:0;transform:translateX(-26px)}22%,90%{opacity:1;transform:none}100%{opacity:0}}
+
 /* themes: a bubble grows until it fills the screen, then each new theme grows out of the record */
-#themes{display:block;padding:0;height:660svh}
+#themes{display:block;padding:0;height:660svh;margin-top:-22svh;pointer-events:none}#themes .stage button{pointer-events:auto}/* starts small in the middle of its screen, so the empty part above it is pulled up */
 .stage{position:sticky;top:0;height:100svh;overflow:hidden;color:var(--on);--cx:27vw;--cy:calc(50svh + 26px);--d:min(74svh,46vw)}
 .bub{position:absolute;left:var(--cx);top:var(--cy);width:250vmax;height:250vmax;margin:-125vmax 0 0 -125vmax;border-radius:50%;transform:scale(0);overflow:hidden}
 .bub i{position:absolute;inset:0;border-radius:50%;transform:scale(0)}
@@ -154,10 +165,9 @@ section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;pad
 .skin :is(small,.side small){color:var(--su)}.skin .bar{background:var(--p)}.skin .bar::before{background:var(--b)}.skin .bar button{color:var(--t)}.skin #x,.skin .play{background:var(--b);color:var(--m)!important;width:38px;height:38px}
 .skin .flame{background:var(--k);color:var(--b)}.skin .row b{font-size:13px}
 .dots{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:currentColor;opacity:.35;transition:width .3s,opacity .3s}.dots .on{width:26px;opacity:1}
-@media(max-width:900px){.stage{--cx:50vw;--cy:calc(72px + var(--d)*.5);--d:min(35svh,84vw)}.intro,.show{left:18px;right:18px;margin:auto}.intro{top:calc(68px + var(--d)*1.2);transform:none;text-align:center}.show{text-align:center}.show>div{transform:none}.skin .in{height:min(38svh,340px)}.show .app.skin{text-align:left;box-shadow:0 10px 24px #0004}.show{top:auto;bottom:46px}.show h2+p{margin-bottom:12px}}
+@media(max-width:900px){#themes{margin-top:-8svh}.stage{--cx:50vw;--cy:calc(72px + var(--d)*.5);--d:min(35svh,84vw)}.intro,.show{left:18px;right:18px;margin:auto}.intro{top:calc(68px + var(--d)*1.2);transform:none;text-align:center}.show{text-align:center}.show>div{transform:none}.skin .in{height:min(38svh,340px)}.show .app.skin{text-align:left;box-shadow:0 10px 24px #0004}.show{top:auto;bottom:46px}.show h2+p{margin-bottom:12px}}
 
 /* faq sits straight on the page */
-.faq{min-height:calc(100svh - var(--nav) - var(--foot))}
 .faq h2{margin-bottom:8px}.faq h2+p{color:var(--soft);margin-bottom:26px}
 .qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 56px;align-items:start}
 .qs h3{font-size:18px;color:var(--rose);margin-bottom:4px}
@@ -170,14 +180,17 @@ details p{padding:0 30px 16px 0;color:var(--soft);animation:in .25s ease-out}
 code{font:500 .92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 footer .wrap{min-height:var(--foot);padding-block:10px;display:flex;gap:4px 24px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--soft)}
 
+#faq .wrap{display:flex;flex-direction:column}.end{flex:1;display:grid;place-items:center;padding-top:34px}.try{display:flex;align-items:center;gap:16px 34px;flex-wrap:wrap;justify-content:center;padding:20px 22px 20px 28px;border-radius:24px;background:#ffffffb8}.try h3{font-size:24px}.try p{color:var(--soft);margin-top:4px;max-width:40ch}
+.contact{flex-basis:100%;display:flex;gap:0 26px;align-items:center;flex-wrap:wrap;color:#5f5a58;font-size:16px;border-bottom:1px solid #00000014;padding-bottom:6px}.contact b{font:700 18px Gabarito,sans-serif}.contact a{min-height:44px;display:flex;align-items:center;gap:9px;text-decoration:none}.contact a:hover{color:var(--ink);text-decoration:underline}.contact svg{width:19px;height:19px;flex:none;fill:currentColor}
+
 /* the faq slides over the last theme like a sheet of its own */
 #faq{position:relative;z-index:1;margin-top:-100svh;min-height:calc(100svh - var(--foot));padding-top:calc(var(--nav) + 20px);scroll-margin-top:calc(-1*var(--nav));background:#fff5f3;border-radius:44px 44px 0 0}
 footer{position:relative;z-index:1}#site:not([hidden])~footer{background:#fff5f3}
 
 /* extensions page */
-body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts section,#looks section{align-items:start}#exts h1+p,#looks h1+p{color:var(--soft);margin:8px 0 22px;font-size:18px}
+body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts h1+p,#looks h1+p{color:var(--soft);margin:8px 0 22px;font-size:18px}
 .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.cats button{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;font-weight:600;transition:background .2s,color .2s}.cats button:hover{background:#ffe4e0}.cats [aria-pressed=true]{background:var(--ink);color:#fff}
-.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-bottom:30px}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:30px}
 .mini{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;align-content:start;animation:in .35s calc(var(--n)*18ms) ease-out backwards}
 .mini>svg{grid-row:span 2;width:44px;height:44px;padding:10px;border-radius:13px;background:#ffe4e0;color:var(--rose);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease),background .2s,color .2s}
 .mini:hover>svg{transform:scale(1.1) rotate(-5deg);background:var(--rose);color:#fff}
@@ -227,12 +240,13 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
  .in{height:clamp(300px,100svh - 480px,440px)}.two{grid-template-columns:1fr}
  .card>div:last-child{padding:10px 13px 12px}.card h3{font-size:17px}.card p{font-size:14px}
 }
+@media(max-width:1000px) and (min-width:601px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px) and (min-width:601px){.card p{min-height:2.7em}.pic .a-ly span{font-size:14px}}
 @media(max-width:600px){
  .pic .a-ly span{font-size:15px}
  header .wrap{gap:18px}.how{display:none}
- .ext .wrap{height:auto;max-height:none;gap:14px}.head p{font-size:15px}.grid{grid-template-columns:1fr;grid-auto-rows:104px;gap:9px}
- .card{flex-direction:row;align-items:center}.pic{flex:0 0 44%;align-self:stretch}.pic>*{zoom:.72}.card p{font-size:14px}
+ .ext .wrap{gap:14px}.minis{grid-template-columns:1fr}.head p{font-size:15px}.grid{grid-template-columns:1fr;grid-auto-rows:104px;gap:9px}
+ .card{flex-direction:row;align-items:center}.pic{flex:0 0 44%;align-self:stretch;height:auto}.pic>*{zoom:.72}.pic>.a-sh{zoom:.6}.card p{font-size:14px}
  .qs{grid-template-columns:1fr}
 }
 @media(max-width:520px){#td{display:none}header .wrap{gap:14px}header button{font-size:15px}.brand{font-size:0;gap:0}header .btn{padding:0 14px}header .btn svg{display:none}}
@@ -290,7 +304,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </div></section>
 
 <section class="ext" id="ext"><div class="wrap">
-  <div class="head"><h2>Pick what you want, skip the rest</h2><button class="go" data-go="exts">See all 32 extensions</button></div>
+  <div class="head"><h2>Pick what you want, skip the rest</h2><button class="go" data-go="exts">See all 33 extensions</button></div>
   <div class="grid" id="grid"></div>
 </div></section>
 
@@ -326,6 +340,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
       <details name="q"><summary>My phone can’t find the computer</summary><p>Keep YouTube Music open and put both on the same Wi-Fi. On a Mac, allow Spicetube Connect under Privacy &amp; Security, Local Network. On Windows, allow private networks when the firewall asks.</p></details>
     </div>
   </div>
+  <div class="end"><div class="try"><div><h3>Ready to try it?</h3><p>Free, and set up in a few minutes. You keep using your own browser and account.</p></div><button class="btn" data-go="get"><svg class="i"><use href="#s-down"/></svg>Download it now</button></div></div>
 </div></section>
 </main>
 
@@ -343,7 +358,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </dialog>
 
 <main id="exts" hidden><section><div class="wrap">
-  <h1 tabindex="-1">Every extension</h1><p>All free, and each one installs with one click in the Marketplace.</p>
+  <h1 tabindex="-1">Every extension</h1><p>All free. Spotify Import and Phone Sync are built in, and the rest install with one click in the Marketplace.</p>
   <div class="cats" id="cats" role="group" aria-label="Show"></div>
   <div class="minis" id="minis"></div>
 </div></section></main>
@@ -365,7 +380,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
   </div>
 </div></section></main>
 
-<footer><div class="wrap"><span>An independent project, not made or endorsed by YouTube, Google or Spotify. Songs in the drawings are made up.</span><span><a href="privacy.html">Privacy</a> &nbsp; <a href="https://github.com/necromancer302323/spicetube">Code on GitHub</a></span></div></footer>
+<footer><div class="wrap"><nav class="contact" aria-label="Contact"><b>Contact me</b><a href="mailto:aaryannecromancer@gmail.com?subject=Spicetube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 3.300V17h16V8.300l-8 5.500zM5.300 7l6.700 4.600L18.700 7z"/></svg>aaryannecromancer@gmail.com</a><a href="https://x.com/necromancer3023" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.500 3h3.300l-7.200 8.200L22 21h-6.600l-5.200-6.200L4.300 21H1l7.700-8.800L.8 3h6.800l4.700 5.700zm-1.200 16h1.800L6.600 4.900h-2z"/></svg>@necromancer3023 on Twitter</a></nav><span>An independent project, not made or endorsed by YouTube, Google or Spotify. Songs in the drawings are made up.</span><span><a href="privacy.html">Privacy</a> &nbsp; <a href="https://github.com/necromancer302323/spicetube">Code on GitHub</a></span></div></footer>
 
 <script>
 {
@@ -430,24 +445,27 @@ async function run(){
 }
 draw();bar();
 
-/* the nine extensions */
+/* the twelve extensions */
 const cards=[
+ ['Quick Search','Type a song and press Enter.',`<div class="a-qs"><b><span>paper lanterns</span></b><div>${cov(1)}${songs[1][0]}</div></div>`],
+ ['Playlist Sort and Filter','Put any playlist in the order you want.',`<div class="a-so">${[1,0,2].map(i=>`<span>${cov(i)}${songs[i][0]}</span>`).join('')}</div>`],
+ ['Shuffle+','A truly random shuffle.',`<div class="a-sh">${[0,1,2,3].map(cov).join('')}</div>`],
+ ['Phone Sync','Your phone controls the computer.',`<div class="a-ph"><div>${cov(3)}<u></u></div><div>${cov(3)}<u></u></div></div>`],
+ ['Sleep Timer','Fades out, then pauses the music.',`<div class="a-sl"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="24"/></svg><div><b>30 minutes</b><small>then fade out</small></div></div>`],
+ ['Never Pause','Says yes when it asks if you’re there.',`<div class="a-np">Still listening?<b>Yes</b></div>`],
+ ['Spotify Import','Bring your Spotify playlists along.',`<div class="a-im"><div><i></i><i></i><i></i></div>${ic('down')}<div>${[0,.4,.8].map(w=>`<i style="--w:${w}s"></i>`).join('')}</div></div>`],
  ['Synced Lyrics','Follow the song line by line.',`<div class="a-ly"><div>${[3,0,1,2,3,0,1].map(i=>`<span>${words[i]}</span>`).join('')}</div></div>`],
  ['Equalizer','Six bands, with ready-made presets.',`<div class="a-eq">${[0,-1.2,-2.6,-.7,-3.1,-1.9].map(w=>`<i style="--w:${w}s"></i>`).join('')}</div>`],
  ['Mini Player','Stays on top of your other apps.',`<div class="a-mini">${cov(2)}<div>${songs[2][0]}<small>${songs[2][1]}</small><u></u></div></div>`],
- ['Quick Search','Type a song and press Enter.',`<div class="a-qs"><b><span>paper lanterns</span></b><div>${cov(1)}${songs[1][0]}</div></div>`],
  ['Rotating Cover Art','Your album cover as a record.',`<div class="a-rec">${cov(0)}</div>`],
- ['Dynamic Colors','The app matches the album cover.',[['#7c3a2a',0],['#74405f',2],['#2c5a66',1]].map(([c,i],k)=>`<div class="a-dy" style="background:${c};--k:${k}">${cov(i)}</div>`).join('')],
- ['Sleep Timer','Fades out, then pauses the music.',`<div class="a-sl"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="24"/></svg><div><b>30 minutes</b><small>then fade out</small></div></div>`],
- ['Listening Stats','Your top songs, kept on your computer.',`<div class="a-st">${[[92,'#ff0000'],[70,'#ff4a3d'],[54,'#ff8175'],[38,'#ffb9b1'],[24,'#fff']].map(([h,b],i)=>`<i style="--h:${h}%;--b:${b};--w:${i*.12}s"></i>`).join('')}</div>`],
- ['Playlist Folders','Tidy the playlists in your sidebar.',`<div class="a-fo"><span>${ic('fold')}Road trips</span><span style="--w:0s">${ic('note')}Late trains</span><span style="--w:.35s">${ic('note')}Coast drive</span></div>`]];
+ ['Dynamic Colors','The app matches the album cover.',[['#7c3a2a',0],['#74405f',2],['#2c5a66',1]].map(([c,i],k)=>`<div class="a-dy" style="background:${c};--k:${k}">${cov(i)}</div>`).join('')]];
 $('grid').innerHTML=cards.map(([n,d,p])=>`<article class="card"><div class="pic" aria-hidden="true">${p}</div><div><h3>${n}</h3><p>${d}</p></div></article>`).join('');
 const list=all('.card');
 if('IntersectionObserver'in window){
   const live=new IntersectionObserver(l=>l.forEach(x=>{if(x.target===$('ext'))$('ext').classList.toggle('live',x.isIntersecting);else seen=x.isIntersecting}),{threshold:.05});
   live.observe($('ext'));live.observe($('app'));
   if(!calm){
-    const io=new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;const c=x.target,i=list.indexOf(c);io.unobserve(c);c.style.transitionDelay=(i%3+(i/3|0))*80+'ms';c.classList.remove('pre');setTimeout(()=>c.style.transitionDelay='',900)}),{rootMargin:'60px 0px -6% 0px'});
+    const io=new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;const c=x.target,i=list.indexOf(c);io.unobserve(c);c.style.transitionDelay=(i%4+(i/4|0))*80+'ms';c.classList.remove('pre');setTimeout(()=>c.style.transitionDelay='',900)}),{rootMargin:'60px 0px -6% 0px'});
     list.forEach(c=>{c.classList.add('pre');io.observe(c)});
   }
 }else $('ext').classList.add('live');
@@ -754,7 +772,7 @@ const exts={
   ['Loopy Loop','Loops the part of a song you choose.','M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3'],
   ['Shuffle+','A truly random shuffle of everything up next.','M3 7h4l10 10h4l-3-3M21 17l-3 3M3 17h4l3-3M14 10l3-3h4l-3-3M21 7l-3 3'],
   ['Never Pause','Answers “Are you still listening?” for you.','M8 5l11 7-11 7zM4 5v14'],
-  ['Phone Sync','Control the computer from YouTube Music on your phone.','M7 3h10v18H7zM11 18h2']],
+  ['Phone Sync','Control the computer from YouTube Music on your phone. Built in.','M7 3h10v18H7zM11 18h2']],
  'Skip what you don’t want':[
   ['Skip Non-Music Parts','Jumps over talking and long intros in music videos.','M5 5l8 7-8 7zM18 5v14'],
   ['Auto Skip Video','Plays only official audio, not music videos.','M3 6h12v12H3zM15 11l6-4v10l-6-4'],
@@ -764,6 +782,7 @@ const exts={
   ['Playlist Folders','Sort the playlists in your sidebar into folders.','M3 6h7l2 2h9v11H3z'],
   ['Playlist Sort and Filter','Search and sort any playlist, then play it that way.','M4 6h16M7 12h10M10 18h4'],
   ['Save to Several Playlists','Add a song to many playlists in one go.','M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7'],
+  ['Spotify Import','Copies your Spotify playlists to YouTube Music. Built in.','M4 6h9M4 11h9M4 16h5M18 5v12M14 13l4 4 4-4'],
   ['Bookmark','Save a page, a song or a moment in a song.','M6 4h12v17l-6-4-6 4z'],
   ['Listening Stats','Your top songs and artists, kept on your computer.','M5 20v-8M12 20V4M19 20v-5']],
  'Shortcuts':[
@@ -773,7 +792,7 @@ const exts={
   ['Song Notifications','Tells you what’s playing while you’re in another app.','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4']]};
 let cat='';
 function minis(){
-  const list=Object.entries(exts).flatMap(([c,l])=>!cat||c===cat?l:[]);
+  const top=cards.map(c=>c[0]),at=x=>(top.indexOf(x[0])+1)||99,list=cat?exts[cat]:Object.values(exts).flat().sort((a,b)=>at(a)-at(b)); // All starts with the ones on the first page
   $('cats').innerHTML=['',...Object.keys(exts)].map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${c||'All'}</button>`).join('');
   $('minis').innerHTML=list.map(([n,d,p],i)=>`<article class="mini" style="--n:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg><h2>${n}</h2><p>${d}</p></article>`).join('');
 }
