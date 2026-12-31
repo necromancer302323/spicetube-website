@@ -41,6 +41,7 @@ header .wrap{height:var(--nav);display:flex;align-items:center;gap:26px}
 .brand:hover svg{animation:flick .7s infinite}
 header button{min-height:44px;font-weight:600}header button:hover{text-decoration:underline;text-underline-offset:5px}
 header .btn{min-height:44px;padding:0 20px}
+.back{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;transition:background .2s,color .2s,transform .2s var(--ease)}.back:hover{background:var(--rose);color:#fff;transform:translateX(-3px)}.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 /* each part is as tall as what is in it */
 main{min-height:calc(100svh - var(--nav) - var(--foot))}
@@ -190,13 +191,15 @@ footer{position:relative;z-index:1}#site:not([hidden])~footer{background:#fff5f3
 /* extensions page */
 body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts h1+p,#looks h1+p{color:var(--soft);margin:8px 0 22px;font-size:18px}
 .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.cats button{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;font-weight:600;transition:background .2s,color .2s}.cats button:hover{background:#ffe4e0}.cats [aria-pressed=true]{background:var(--ink);color:#fff}
-.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:30px}
-.mini{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;align-content:start;animation:in .35s calc(var(--n)*18ms) ease-out backwards}
-.mini>svg{grid-row:span 2;width:44px;height:44px;padding:10px;border-radius:13px;background:#ffe4e0;color:var(--rose);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease),background .2s,color .2s}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:30px}.minis.still .mini{animation:none}
+.mini{position:relative;text-align:left;background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px 12px;align-content:start;transition:transform .3s var(--ease),box-shadow .3s,background .2s;animation:in .35s calc(var(--n)*18ms) ease-out backwards}
+.mini>svg{width:44px;height:44px;padding:10px;border-radius:13px;background:#ffe4e0;color:var(--rose);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease),background .2s,color .2s}
+.mini:hover{transform:translateY(-5px) scale(1.02);background:#fff;box-shadow:0 14px 34px #a0000026}.mini:active{transform:scale(.98)}
+.mini i{position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;background:#ffe4e0;color:var(--rose);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s,color .2s}.mini i::before{content:"";border:solid #0000;border-width:5px 0 5px 9px;border-left-color:currentColor;margin-left:2px}:is(.mini:hover,.mini:focus-visible) i{background:var(--rose);color:#fff;transform:scale(1.15)}
 .mini:hover>svg{transform:scale(1.1) rotate(-5deg);background:var(--rose);color:#fff}
-.mini h2{font-size:18px;font-weight:700;letter-spacing:0;align-self:center}.mini p{font-size:15px;line-height:1.38;color:var(--soft)}
-.find{min-height:44px;border:0;border-radius:22px;background:#fff;padding:0 18px;font:inherit;color:inherit;width:min(230px,100%)}.find::placeholder{color:var(--soft)}
-.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 18px;margin-bottom:22px}
+.mini b{font:700 18px/1.1 Gabarito,sans-serif;align-self:center}.mini span{grid-column:span 2;font-size:15px;line-height:1.38;color:var(--soft);padding-right:34px}
+.find{min-height:44px;border:0;border-radius:22px;background:#fff;padding:0 18px;font:inherit;color:inherit;width:min(230px,100%)}.find::placeholder{color:var(--soft)}#efind{flex:1 1 170px;width:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:44px 34px;margin-bottom:34px}
 .shot{background:var(--card);border-radius:18px;padding:8px;content-visibility:auto;contain-intrinsic-size:auto 270px;transition:transform .3s var(--ease)}.shot:hover{transform:translateY(-4px)}
 .shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;background:#ffe4e0}
 .see{display:block;width:100%;border-radius:12px;overflow:hidden;cursor:zoom-in}.see img{transition:transform .5s cubic-bezier(.2,.6,.2,1)}.see:hover img{transform:scale(1.04)}
@@ -218,6 +221,13 @@ body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts h1
 .rail :is([aria-current],button:hover) span{opacity:1;transform:none}
 .shut{position:absolute;right:22px;top:18px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .2s var(--ease)}.shut:hover{transform:scale(1.08)}.shut svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 @media(max-width:800px){.viewer{--rail:64px}.rail button{left:10px}.rail span{display:none}.big>div{gap:10px}.reel{padding:27dvh 16px 27dvh var(--rail)}.big{height:46dvh}.shut{right:14px;top:12px}}
+/* extensions: a little smaller, over the blurred page */
+.viewer.xt{--max:1120px;background:#fff1eeb8;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}.viewer.xt.out{background:#fff1ee00;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .3s,backdrop-filter .3s}
+.xt .reel{padding-right:var(--rail)}.big video{display:block;height:auto;aspect-ratio:16/10;border-radius:16px;background:#111;box-shadow:0 24px 60px #0003}.xt .big>:is(video,div){width:min(100%,var(--max),(78dvh - 120px)*1.6)}
+.big p{color:var(--soft);font-size:17px;line-height:1.4;margin-top:5px;max-width:68ch}.xt .big>div>div{margin-right:auto}.xt .big .btn{flex:none}
+.xt .rail i{background:#fff;color:var(--rose);display:grid;place-items:center}.xt .rail svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.xt .rail [aria-current] i{background:var(--rose);color:#fff}
+@media(max-width:1100px){.xt .reel{padding-right:5vw}}
+@media(max-width:800px){.xt .rail{display:none}.xt .reel{padding:20dvh 16px}.xt .big{height:60dvh}.xt .big>:is(video,div){width:min(100%,(60dvh - 150px)*1.6)}.xt .big>div{width:100%}.big p{font-size:15px}}
 .show .go{font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;min-height:28px}
 .head .go{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
 
@@ -240,16 +250,16 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
  .in{height:clamp(300px,100svh - 480px,440px)}.two{grid-template-columns:1fr}
  .card>div:last-child{padding:10px 13px 12px}.card h3{font-size:17px}.card p{font-size:14px}
 }
-@media(max-width:1000px) and (min-width:601px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px) and (min-width:601px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px) and (min-width:601px){.card p{min-height:2.7em}.pic .a-ly span{font-size:14px}}
 @media(max-width:600px){
  .pic .a-ly span{font-size:15px}
  header .wrap{gap:18px}.how{display:none}
- .ext .wrap{gap:14px}.minis{grid-template-columns:1fr}.head p{font-size:15px}.grid{grid-template-columns:1fr;grid-auto-rows:104px;gap:9px}
+ .ext .wrap{gap:14px}.minis{grid-template-columns:1fr}.mini{gap:2px 14px}.mini>svg{grid-row:span 2}.mini span{grid-column:2}.head p{font-size:15px}.grid{grid-template-columns:1fr;grid-auto-rows:104px;gap:9px}
  .card{flex-direction:row;align-items:center}.pic{flex:0 0 44%;align-self:stretch;height:auto}.pic>*{zoom:.72}.pic>.a-sh{zoom:.6}.card p{font-size:14px}
  .qs{grid-template-columns:1fr}
 }
-@media(max-width:520px){#td{display:none}header .wrap{gap:14px}header button{font-size:15px}.brand{font-size:0;gap:0}header .btn{padding:0 14px}header .btn svg{display:none}}
+@media(max-width:520px){.back:not([hidden])+.brand{display:none}.back{margin-right:auto}#td{display:none}header .wrap{gap:14px}header button{font-size:15px}.brand{font-size:0;gap:0}header .btn{padding:0 14px}header .btn svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.a-dy:first-child{opacity:1}}
 </style>
 </head>
@@ -273,6 +283,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </svg>
 
 <header><div class="wrap">
+  <button class="back" id="back" aria-label="Go back" title="Go back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
   <button class="brand" data-go="hero" aria-label="Spicetube, back to the start"><svg><use href="#s-flame"/></svg>Spicetube</button>
   <button data-go="looks">Themes</button>
   <button data-go="exts">Extensions</button>
@@ -304,7 +315,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 </div></section>
 
 <section class="ext" id="ext"><div class="wrap">
-  <div class="head"><h2>Pick what you want, skip the rest</h2><button class="go" data-go="exts">See all 33 extensions</button></div>
+  <div class="head"><h2>Pick what you want, skip the rest</h2><button class="go" data-go="exts">See all 32 extensions</button></div>
   <div class="grid" id="grid"></div>
 </div></section>
 
@@ -351,16 +362,17 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
   <p class="tiny">Album covers and photos in the screenshots belong to their owners.</p>
 </div></section></main>
 
-<dialog class="viewer" id="viewer" aria-label="Themes, large view">
-  <div class="reel" id="reel" tabindex="0" aria-label="Scroll for the next theme"></div>
-  <nav class="rail" id="rail" aria-label="Themes"></nav>
-  <button class="shut" id="shut" aria-label="Back to all themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<dialog class="viewer" id="viewer" aria-label="Large view">
+  <div class="reel" id="reel" tabindex="0" aria-label="Scroll for the next one"></div>
+  <nav class="rail" id="rail" aria-label="All of them"></nav>
+  <button class="shut" id="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 
 <main id="exts" hidden><section><div class="wrap">
-  <h1 tabindex="-1">Every extension</h1><p>All free. Spotify Import and Phone Sync are built in, and the rest install with one click in the Marketplace.</p>
+  <h1 tabindex="-1">Every extension</h1><p>All free. Spotify Import and Phone Sync are built in, and the rest install with one click in the Marketplace. Click any of them to see it working.</p>
   <div class="cats" id="cats" role="group" aria-label="Show"></div>
   <div class="minis" id="minis"></div>
+  <p class="tiny">The clips are recorded in the real YouTube Music. A few use example playlists and numbers, or a drawn phone and desktop. Album covers and videos belong to their owners.</p>
 </div></section></main>
 
 <main id="get" hidden><section class="faq"><div class="wrap">
@@ -476,13 +488,17 @@ history.scrollRestoration='manual';
 
 const pages=['site','looks','exts','get'];
 function go(to,back){
-  const pg=pages.includes(to)?to:'site',same=!$(pg).hidden;
-  if(!back)try{same?history.replaceState({to},''):history.pushState({to},'')}catch{}
+  const pg=pages.includes(to)?to:'site',same=!$(pg).hidden,st=history.state;
+  // each page remembers how far down you were, so going back lands on the same spot
+  if(!back)try{if(same)history.replaceState({...st,to},'');else if(st?.look)history.replaceState({to,from:1},'');else{history.replaceState({...st,y:scrollY},'');history.pushState({to,from:1},'')}}catch{}
+  $('back').hidden=pg==='site';
   for(const p of pages)$(p).hidden=p!==pg;
-  if(pg!=='site'||to==='hero')scrollTo({top:0,behavior:same&&!calm?'smooth':'instant'});
+  if(back&&st?.y>=0)scrollTo({top:st.y,behavior:'instant'});
+  else if(pg!=='site'||to==='hero')scrollTo({top:0,behavior:same&&!calm?'smooth':'instant'});
   else $(to).scrollIntoView({behavior:same&&!calm?'smooth':'instant'});
   tick();if(pg!=='site')$(pg).querySelector('h1').focus({preventScroll:true});
 }
+$('back').onclick=()=>{if(history.state?.from)history.back();else go('hero')};
 addEventListener('popstate',e=>{if($('viewer').open)unsee();else go(e.state?.to||'hero',true)});
 addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if($('viewer').open)$('viewer').close();go(b.dataset.go)});
 
@@ -687,59 +703,70 @@ function shots(){
 }
 $('tcats').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.kind;shots()}};$('tfind').oninput=shots;shots();
 
-/* the large view: the picture grows out of its card, then each scroll brings the next theme forward */
-const V=$('viewer'),reel=$('reel'),rail=$('rail');let S=1,cur=-1,busy=0,first=0;
+/* the large view: the picture grows out of its card, then each scroll brings the next one forward. Themes are pictures, extensions (xt) are short clips. */
+const V=$('viewer'),reel=$('reel'),rail=$('rail');let S=1,cur=-1,busy=0,first=0,items=[],xt=false;
+const card=i=>document.querySelector(xt?`[data-ext="${i}"]`:`[data-see="${i}"] img`),slug=n=>n.toLowerCase().replace(/\W+/g,'-').replace(/-$/,'');
 /* pictures are fetched ahead, nearest first and both up and down, so the next one is there before you are */
 const fetched={};let queue=[],going=0,ahead=1,sharp=true;
 const fetchNext=()=>{while(going<8&&queue.length){const f=queue.shift();if(fetched[f])continue;const p=fetched[f]=new Image;going++;p.onload=()=>{going--;fetchNext()};p.onerror=()=>{delete fetched[f];going--;fetchNext()};p.src=`themes/${f}.webp`}};
 const warm=i=>{
-  for(let j=Math.max(0,i-5);j<=Math.min(now.length-1,i+5);j++)reel.children[j].querySelector('img').style.backgroundImage=`url(themes/${now[j][0]}-960.webp)`; // the small one shows until the sharp one is there
-  if(sharp){queue=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9,10,-10].map(k=>now[i+k*ahead]?.[0]).filter(Boolean);fetchNext()}
+  for(let j=Math.max(0,i-5);j<=Math.min(items.length-1,i+5);j++)reel.children[j].querySelector('img').style.backgroundImage=`url(themes/${items[j][0]}-960.webp)`; // the small one shows until the sharp one is there
+  if(sharp){queue=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9,10,-10].map(k=>items[i+k*ahead]?.[0]).filter(Boolean);fetchNext()}
+};
+// only the one in front plays; the ones next to it load as soon as it runs
+const clip=(j,all)=>{const v=reel.children[j]?.firstElementChild;if(!v)return;v.poster||=`extensions/${slug(items[j][0])}.jpg`;if(all&&!v.src)v.src=`extensions/${slug(items[j][0])}.mp4`;return v};
+const roll=i=>{
+  for(const a of reel.children)a.firstElementChild.pause();
+  const v=clip(i,true);[1,-1,2,-2].forEach(k=>clip(i+k));v.onplaying=()=>{clip(i+1,true);clip(i-1,true)};
+  if(calm){v.controls=true;return}
+  v.currentTime=0;v.play().catch(e=>{if(e.name==='NotAllowedError')v.controls=true}); // a phone saving battery wants a tap first
 };
 const place=()=>{
   busy=0;if(!V.open)return;
-  const at=reel.scrollTop/S,i=Math.min(now.length-1,Math.max(0,Math.round(at)));
-  for(let j=Math.max(0,i-2);j<=Math.min(now.length-1,i+2);j++){
-    const a=reel.children[j],d=Math.min(1,Math.abs(j-at)),im=a.querySelector('img');
-    if(!im.src){im.src=`themes/${now[j][0]}${sharp?'':'-960'}.webp`;im.decode().catch(()=>{})} // unpacked before it's on screen
+  const at=reel.scrollTop/S,i=Math.min(items.length-1,Math.max(0,Math.round(at)));
+  for(let j=Math.max(0,i-2);j<=Math.min(items.length-1,i+2);j++){
+    const a=reel.children[j],d=Math.min(1,Math.abs(j-at)),im=a.firstElementChild;
+    if(!xt&&!im.src){im.src=`themes/${items[j][0]}${sharp?'':'-960'}.webp`;im.decode().catch(()=>{})} // unpacked before it's on screen
     a.style.transform=calm?'':`scale(${1-.2*d})`;a.style.opacity=1-.7*d;
   }
   [...rail.children].forEach((b,j)=>{
     const d=j-at,n=Math.abs(d),far=n>7;b.style.visibility=far?'hidden':'';if(far)return;
     b.style.transform=`translateY(${d*54+Math.max(-1,Math.min(1,d))*12}px) scale(${Math.max(.55,1.15-.35*Math.min(n,1)-.04*n)})`;b.style.opacity=n<.5?1:Math.max(.12,.62-.08*n);
   });
-  if(i!==cur){ahead=i<cur?-1:1;warm(i);rail.children[cur]?.removeAttribute('aria-current');rail.children[cur=i].setAttribute('aria-current','true')}
+  if(i!==cur){ahead=i<cur?-1:1;(xt?roll:warm)(i);rail.children[cur]?.removeAttribute('aria-current');rail.children[cur=i].setAttribute('aria-current','true')}
 };
 const look=()=>{busy||=requestAnimationFrame(place)},to=(i,smooth)=>reel.scrollTo({top:i*S,behavior:smooth&&!calm&&Math.abs(i-cur)<6?'smooth':'instant'});
 const fit=()=>{S=reel.firstElementChild?.offsetHeight||1;sharp=(reel.querySelector('img')?.offsetWidth||999)*devicePixelRatio>960}; // on small screens the small picture is already sharp
 function grow(im,from,back){
   if(calm||!from?.width)return;
-  const b=im.getBoundingClientRect(),k=[{transform:`translate(${from.left-b.left}px,${from.top-b.top}px) scale(${from.width/b.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}];
+  const b=im.getBoundingClientRect(),k=[{transform:`translate(${from.left-b.left}px,${from.top+from.height/2-b.top-b.height*from.width/b.width/2}px) scale(${from.width/b.width})`,transformOrigin:'0 0',opacity:xt?0:1},{transform:'none',transformOrigin:'0 0'}];
   return im.animate(back?k.reverse():k,{duration:back?320:520,easing:'cubic-bezier(.3,.1,.1,1)',fill:back?'forwards':'none'});
 }
-function see(i){
-  const from=document.querySelector(`[data-see="${i}"] img`).getBoundingClientRect();
-  reel.innerHTML=now.map(([f,,,n,,by,repo])=>`<article class="big"><img width="1600" height="1000" decoding="async" alt="YouTube Music with the ${n} theme"><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('');
-  rail.innerHTML=now.map(([,m,b,n],j)=>`<button data-to="${j}" tabindex="-1" title="${n}"><i style="background:linear-gradient(135deg,#${m} 50%,#${b} 51%)"></i><span>${n}</span></button>`).join('');
-  try{history.pushState({to:'looks',look:1},'')}catch{}
+function see(i,clips){
+  xt=!!clips;items=clips||now;V.classList.toggle('xt',xt);
+  const from=card(i).getBoundingClientRect();
+  reel.innerHTML=xt?items.map(([n,,,how])=>`<article class="big"><video width="1920" height="1200" muted loop playsinline preload="auto" aria-label="${n} in use in YouTube Music"></video><div><div><h2>${n}</h2><p>${how}</p></div><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join(''):items.map(([f,,,n,,by,repo])=>`<article class="big"><img width="1600" height="1000" decoding="async" alt="YouTube Music with the ${n} theme"><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('');
+  rail.innerHTML=xt?items.map(([n,,p],j)=>`<button data-to="${j}" tabindex="-1" title="${n}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg></i><span>${n}</span></button>`).join(''):items.map(([,m,b,n],j)=>`<button data-to="${j}" tabindex="-1" title="${n}"><i style="background:linear-gradient(135deg,#${m} 50%,#${b} 51%)"></i><span>${n}</span></button>`).join('');
+  try{history.replaceState({...history.state,y:scrollY},'');history.pushState({to:xt?'exts':'looks',look:1},'')}catch{}
   cur=-1;first=aim=i;V.showModal();document.documentElement.style.overflow='hidden';fit();to(i);place();reel.focus();
-  grow(reel.children[i].querySelector('img'),from);
+  grow(reel.children[i].firstElementChild,from);
 }
 async function unsee(){
   if(!V.open||V.classList.contains('out'))return;
-  const card=document.querySelector(`[data-see="${cur}"] img`),im=reel.children[cur].querySelector('img');
-  if(cur!==first)card?.scrollIntoView({block:'center',behavior:'instant'});V.classList.add('out');for(const a of reel.children)if(a!==reel.children[cur])a.style.visibility='hidden';
-  await grow(im,card?.getBoundingClientRect(),true)?.finished;
+  const c=card(cur),im=reel.children[cur].firstElementChild;
+  if(cur!==first)c?.scrollIntoView({block:'center',behavior:'instant'});V.classList.add('out');for(const a of reel.children)if(a!==reel.children[cur])a.style.visibility='hidden';
+  await grow(im,c?.getBoundingClientRect(),true)?.finished;
   V.classList.remove('out');V.close();
+  if(xt&&!calm)c?.animate([{transform:'scale(.93)'},{transform:'scale(1.05) rotate(-1.8deg)'},{transform:'scale(.99) rotate(1.4deg)'},{transform:'scale(1.01) rotate(-.7deg)'},{transform:'none'}],{duration:620,easing:'ease-out'}); // lands with a little wiggle
 }
-V.addEventListener('close',()=>{document.documentElement.style.overflow='';document.querySelector(`[data-see="${cur}"]`)?.focus({preventScroll:true})});
+V.addEventListener('close',()=>{document.documentElement.style.overflow='';card(cur)?.closest('button').focus({preventScroll:true});reel.innerHTML=''});
 const leave=()=>{if(history.state?.look)history.back();else unsee()};
 V.addEventListener('cancel',e=>{e.preventDefault();leave()});$('shut').onclick=leave;
-$('shots').onpointerover=e=>{const b=e.target.closest('.see');if(b&&sharp){queue=[now[b.dataset.see][0]];fetchNext()}}; // pointing at a card fetches its large picture
+$('shots').onpointerover=e=>{const b=e.target.closest('.see');if(b&&sharp){queue=[items[b.dataset.see][0]];fetchNext()}}; // pointing at a card fetches its large picture
 $('shots').onclick=e=>{const b=e.target.closest('.see');if(b)see(+b.dataset.see)};
 /* one flick or one notch of the wheel moves one theme; the slowing-down tail of a trackpad flick doesn't count */
 let aim=0,acc=0,then=0,stepped=0,was=0;
-const turn=d=>{if(performance.now()-stepped>700)aim=cur;stepped=performance.now();to(aim=Math.min(now.length-1,Math.max(0,aim+d)),true)};
+const turn=d=>{if(performance.now()-stepped>700)aim=cur;stepped=performance.now();to(aim=Math.min(items.length-1,Math.max(0,aim+d)),true)};
 reel.addEventListener('wheel',e=>{
   if(e.ctrlKey)return;e.preventDefault();
   const t=performance.now(),dy=e.deltaY*(e.deltaMode===1?30:1),a=Math.abs(dy),fresh=t-then>160,tail=!fresh&&a<was;
@@ -753,51 +780,61 @@ V.addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,ArrowRight:1,Ar
 /* every extension: name, what it does, icon */
 const exts={
  'Lyrics and looks':[
-  ['Synced Lyrics','Lyrics that follow the song. Click a line to jump to it.','M4 6h11M4 11h8M4 16h6M18 6v10M18 6l3 1'],
-  ['Full App Display','A full-window view with large artwork and controls.','M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'],
-  ['Mini Player','A small window that stays on top of your other apps.','M3 5h18v14H3zM12 12h6v4h-6z'],
-  ['Dynamic Colors','Recolours the app to match the album cover.','M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z'],
-  ['Glass','A see-through look with the blurred cover behind the app.','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'],
-  ['Spotify Player Bar','Rearranges the player bar like Spotify’s.','M3 14h18v6H3zM7 17h3M14 17h3M3 9h18M3 4h18'],
-  ['Rotating Cover Art','Turns the artwork into a spinning record.','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],
-  ['Rounded Artwork','Softer corners on every album cover.','M9 4h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z'],
-  ['Slim Scrollbar','Thin scrollbars that match your theme.','M12 3v18M12 7v6M8 6l4-3 4 3M8 18l4 3 4-3'],
-  ['Hide Comments Tab','Removes Comments from the now playing page.','M4 5h16v11H9l-5 4zM8 8l8 5']],
+  ['Synced Lyrics','Lyrics that follow the song. Click a line to jump to it.','M4 6h11M4 11h8M4 16h6M18 6v10M18 6l3 1','Click the lyrics button in the player bar. Each line lights up as it’s sung, and clicking a line jumps the song there.','words karaoke sing text subtitles singalong'],
+  ['Full App Display','A full-window view with large artwork and controls.','M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5','Click the full screen button at the top, or press T. The cover fills the window, with the controls under it.','fullscreen big large screen cover art now playing tv'],
+  ['Mini Player','A small window that stays on top of your other apps.','M3 5h18v14H3zM12 12h6v4h-6z','Click the mini player button. A small window with the cover, lyrics and controls stays on top while you work in other apps.','small window float floating pip picture popup pop out always on top widget bar'],
+  ['Dynamic Colors','Recolours the app to match the album cover.','M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z','Turn it on and the whole app takes its colours from the album cover, and changes with every song.','colour theme color match cover tint background look'],
+  ['Glass','A see-through look with the blurred cover behind the app.','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','Turn it on and the album cover glows, blurred, behind everything. It works with any theme.','blur transparent frosted see through background theme look translucent'],
+  ['Spotify Player Bar','Rearranges the player bar like Spotify’s.','M3 14h18v6H3zM7 17h3M14 17h3M3 9h18M3 4h18','The song moves to the left, the controls go above the progress bar, and volume sits on the right, as in Spotify.','bar bottom controls layout progress volume slider playbar'],
+  ['Rotating Cover Art','Turns the artwork into a spinning record.','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z','The square cover becomes a record that spins while the song plays.','vinyl record spin spinning disc cd turntable album'],
+  ['Rounded Artwork','Softer corners on every album cover.','M9 4h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z','Album covers get softer, rounder corners everywhere in the app.','corners radius round cover album look'],
+  ['Hide Comments Tab','Removes Comments from the now playing page.','M4 5h16v11H9l-5 4zM8 8l8 5','The Comments tab disappears from the now playing page.','remove clean comment declutter tabs']],
  'Sound and playback':[
-  ['Equalizer','Six bands, with presets such as Bass Boost and Vocal.','M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 8h4'],
-  ['Audio Quality','Shows the sound quality you’re really getting.','M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2'],
-  ['Volume Percentage','Shows the exact volume while you change it.','M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12'],
-  ['Playback Speed','Play songs from 0.5x to 2x speed.','M4 17a8.500 8.500 0 1 1 16 0M12 14l4-5'],
-  ['Sleep Timer','Fades out and pauses after the time you set.','M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z'],
-  ['Loopy Loop','Loops the part of a song you choose.','M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3'],
-  ['Shuffle+','A truly random shuffle of everything up next.','M3 7h4l10 10h4l-3-3M21 17l-3 3M3 17h4l3-3M14 10l3-3h4l-3-3M21 7l-3 3'],
-  ['Never Pause','Answers “Are you still listening?” for you.','M8 5l11 7-11 7zM4 5v14'],
-  ['Phone Sync','Control the computer from YouTube Music on your phone. Built in.','M7 3h10v18H7zM11 18h2']],
+  ['Equalizer','Six bands, with presets such as Bass Boost and Vocal.','M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 8h4','Click the bars in the player bar and choose a preset, or move the six sliders yourself.','eq bass treble sound audio boost sliders bar bars vocal tune'],
+  ['Audio Quality','Shows the sound quality you’re really getting.','M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2','Click the flame to see the real bitrate. Click it again to learn if a better one is available.','bitrate kbps sound hifi lossless high premium'],
+  ['Volume Percentage','Shows the exact volume while you change it.','M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12','Hover over the volume slider and scroll. The exact number shows above it while it moves.','sound loud louder slider percent number bar mute'],
+  ['Playback Speed','Play songs from 0.5x to 2x speed.','M4 17a8.500 8.500 0 1 1 16 0M12 14l4-5','Click the speed button to go faster and right-click to go slower. It’s kept for the next songs.','fast faster slow slower tempo rate nightcore 2x'],
+  ['Sleep Timer','Fades out and pauses after the time you set.','M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z','Click the clock and choose a time. The music fades out, then pauses.','night bed stop clock pause schedule minutes alarm'],
+  ['Loopy Loop','Loops the part of a song you choose.','M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3','Click A-B once where the loop should start and once where it should end. That part repeats until you clear it.','repeat ab a-b section part again practice'],
+  ['Shuffle+','A truly random shuffle of everything up next.','M3 7h4l10 10h4l-3-3M21 17l-3 3M3 17h4l3-3M14 10l3-3h4l-3-3M21 7l-3 3','Click the shuffle button and everything up next is mixed at random, with no favourites.','random mix queue order shuffler'],
+  ['Never Pause','Answers “Are you still listening?” for you.','M8 5l11 7-11 7zM4 5v14','When YouTube Music stops to ask if you’re still there, it says yes for you and the music goes on.','still listening watching stop keep playing continue afk popup prompt'],
+  ['Phone Sync','Control the computer from YouTube Music on your phone. Built in.','M7 3h10v18H7zM11 18h2','Tap Cast in YouTube Music on your phone and choose your computer. Play, pause, skip and volume then work from both.','mobile remote control connect cast iphone android device spotify connect']],
  'Skip what you don’t want':[
-  ['Skip Non-Music Parts','Jumps over talking and long intros in music videos.','M5 5l8 7-8 7zM18 5v14'],
-  ['Auto Skip Video','Plays only official audio, not music videos.','M3 6h12v12H3zM15 11l6-4v10l-6-4'],
-  ['Auto Skip Explicit','Skips songs marked as explicit.','M4 4h16v16H4zM14 8h-4v8h4M10 12h3'],
-  ['Trashbin','Bin a song or artist and it’s always skipped.','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5']],
+  ['Skip Non-Music Parts','Jumps over talking and long intros in music videos.','M5 5l8 7-8 7zM18 5v14','When a video opens with talking or a long intro, it jumps straight to the music.','sponsor sponsorblock intro outro talking ads advert video'],
+  ['Auto Skip Video','Plays only official audio, not music videos.','M3 6h12v12H3zM15 11l6-4v10l-6-4','When a music video comes up in your queue, it moves on to the next real song.','skip videos audio only official uploads'],
+  ['Auto Skip Explicit','Skips songs marked as explicit.','M4 4h16v16H4zM14 8h-4v8h4M10 12h3','Songs marked with an E are skipped as soon as they come up.','clean swear swearing kids family safe bad words skip'],
+  ['Trashbin','Bin a song or artist and it’s always skipped.','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5','Click the bin to throw a song away. It’s skipped from then on, and you can restore it any time.','trash delete remove block ban dislike hide skip artist never play']],
  'Playlists and library':[
-  ['Playlist Folders','Sort the playlists in your sidebar into folders.','M3 6h7l2 2h9v11H3z'],
-  ['Playlist Sort and Filter','Search and sort any playlist, then play it that way.','M4 6h16M7 12h10M10 18h4'],
-  ['Save to Several Playlists','Add a song to many playlists in one go.','M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7'],
-  ['Spotify Import','Copies your Spotify playlists to YouTube Music. Built in.','M4 6h9M4 11h9M4 16h5M18 5v12M14 13l4 4 4-4'],
-  ['Bookmark','Save a page, a song or a moment in a song.','M6 4h12v17l-6-4-6 4z'],
-  ['Listening Stats','Your top songs and artists, kept on your computer.','M5 20v-8M12 20V4M19 20v-5']],
+  ['Playlist Folders','Sort the playlists in your sidebar into folders.','M3 6h7l2 2h9v11H3z','Click New folder, name it and tick the playlists that go inside. They tuck away in your sidebar.','organise organize group sidebar folder library tidy'],
+  ['Playlist Sort and Filter','Search and sort any playlist, then play it that way.','M4 6h16M7 12h10M10 18h4','Choose an order or type a word above any playlist, then press Play these to hear it that way.','order search find alphabetical filter library sorting'],
+  ['Save to Several Playlists','Add a song to many playlists in one go.','M4 6h11M4 11h11M4 16h6M17 13v7M13.500 16.500h7','Right-click a song, choose Save to several playlists, tick as many as you like and press Save.','add multiple many bulk at once library multi'],
+  ['Spotify Import','Copies your Spotify playlists to YouTube Music. Built in.','M4 6h9M4 11h9M4 16h5M18 5v12M14 13l4 4 4-4','Click the flame, choose Spotify Import and paste a playlist link. It finds every song, you check the list, and one click makes the playlist.','import transfer copy move migrate switch convert csv export playlist bring sync'],
+  ['Bookmark','Save a page, a song or a moment in a song.','M6 4h12v17l-6-4-6 4z','Click the bookmark at the top to save this song or this exact moment, and open it again later.','save favourite favorite later remember moment timestamp'],
+  ['Listening Stats','Your top songs and artists, kept on your computer.','M5 20v-8M12 20V4M19 20v-5','Click the flame and choose Listening Stats for your top songs and artists of the last 7, 30 or 180 days.','wrapped recap history top most played statistics charts time']],
  'Shortcuts':[
-  ['Quick Search','Press Cmd+K or Ctrl+K, type a song, press Enter.','M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21'],
-  ['Keyboard Shortcuts','Play, like, skip and scroll without the mouse.','M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8'],
-  ['Copy Song Link','Copies a clean link to any song.','M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'],
-  ['Song Notifications','Tells you what’s playing while you’re in another app.','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4']]};
-let cat='';
-function minis(){
-  const top=cards.map(c=>c[0]),at=x=>(top.indexOf(x[0])+1)||99,list=cat?exts[cat]:Object.values(exts).flat().sort((a,b)=>at(a)-at(b)); // All starts with the ones on the first page
-  $('cats').innerHTML=['',...Object.keys(exts)].map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${c||'All'}</button>`).join('');
-  $('minis').innerHTML=list.map(([n,d,p],i)=>`<article class="mini" style="--n:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg><h2>${n}</h2><p>${d}</p></article>`).join('');
+  ['Quick Search','Press Cmd+K or Ctrl+K, type a song, press Enter.','M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21','Press Cmd+K on Mac or Ctrl+K on Windows, type a song and press Enter. It plays at once.','find command spotlight bar search bar cmdk ctrl shortcut'],
+  ['Keyboard Shortcuts','Play, like, skip and scroll without the mouse.','M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8','Scroll with J and K, like with M, change songs with Ctrl and the arrows. Press ? to see them all.','keys hotkeys keyboard vim hotkey'],
+  ['Copy Song Link','Copies a clean link to any song.','M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1','Click the link button and the song’s clean link is copied, ready to paste.','share url send clipboard'],
+  ['Song Notifications','Tells you what’s playing while you’re in another app.','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4','When a new song starts while you’re in another app, a small notification shows its name and cover.','notify alert popup desktop toast notification now playing']]};
+let cat='',picks=[];
+/* Search also knows related words: "import" finds Spotify Import, "bar" the bars. Names come first. If nothing has every word, near misses count too. */
+const every=Object.values(exts).flat(),split=t=>t.toLowerCase().split(/[^\p{L}\p{N}+?]+/u).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,''):w);
+function hunt(text){
+  const q=split(text),name=every.map(x=>split(x[0])),rest=every.map(x=>split(`${x[1]} ${x[4]}`));
+  const rank=(i,w,far)=>{const k=l=>l.some(o=>o.startsWith(w)||far&&w.length>3&&o.slice(0,4)===w.slice(0,4));return k(name[i])?3:k(rest[i])?1:0};
+  const best=far=>every.map((x,i)=>{const p=q.map(w=>rank(i,w,far));return[x,far||p.every(Boolean)?p.reduce((a,b)=>a+b,0):0]}).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]).map(r=>r[0]);
+  const l=best(false);return l.length?l:best(true);
 }
-$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.cat;minis();document.querySelector(`[data-cat="${cat}"]`).focus({preventScroll:true})}};
-minis();
+$('cats').innerHTML=['',...Object.keys(exts)].map(c=>`<button data-cat="${c}">${c||'All'}</button>`).join('')+'<input class="find" id="efind" type="search" placeholder="Search extensions" aria-label="Search extensions">';
+function minis(){
+  const q=$('efind').value.trim(),top=cards.map(c=>c[0]),at=x=>(top.indexOf(x[0])+1)||99;if(q)cat='';
+  picks=q?hunt(q):cat?exts[cat]:[...every].sort((a,b)=>at(a)-at(b)); // All starts with the ones on the first page
+  all('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));$('minis').classList.toggle('still',!!q);
+  $('minis').innerHTML=picks.map(([n,d,p],i)=>`<button class="mini" data-ext="${i}" style="--n:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg><b>${n}</b><span>${d}</span><i aria-hidden="true"></i></button>`).join('')||'<p class="none">No extension matches. Try another word.</p>';
+}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.cat;$('efind').value='';minis()}};$('efind').oninput=minis;minis();
+$('minis').onclick=e=>{const b=e.target.closest('.mini');if(b)see(+b.dataset.ext,picks)};
+const ready=new Set;$('minis').onpointerover=e=>{const b=e.target.closest('.mini');if(!b)return;const f='extensions/'+slug(picks[b.dataset.ext][0]);if(ready.has(f))return;ready.add(f);new Image().src=f+'.jpg';fetch(f+'.mp4').then(r=>r.blob()).catch(()=>ready.delete(f))}; // pointing at a card fetches its clip
 
 // The steps for the visitor's own computer and browser. The "Using something else?" lists are for when that guess is wrong: Vivaldi, for one, says it's Chrome.
 const names={chrome:'Chrome',edge:'Edge',brave:'Brave',vivaldi:'Vivaldi',opera:'Opera',safari:'Safari',firefox:'Firefox'},ua=navigator.userAgent,
