@@ -838,7 +838,7 @@ const ready=new Set;$('minis').onpointerover=e=>{const b=e.target.closest('.mini
 
 // The steps for the visitor's own computer and browser. The "Using something else?" lists are for when that guess is wrong: Vivaldi, for one, says it's Chrome.
 const names={chrome:'Chrome',edge:'Edge',brave:'Brave',vivaldi:'Vivaldi',opera:'Opera',safari:'Safari',firefox:'Firefox'},ua=navigator.userAgent,
- phone=/Android|iPhone|iPad|iPod/.test(ua)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),site='https://spicetube-website.vercel.app/';
+ phone=/Android|iPhone|iPad|iPod/.test(ua)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),site='https://spicetube.in/';
 let os=/Win/.test(navigator.platform)?'win':/Mac/.test(navigator.platform)?'mac':'linux',mode='app', // app = the installer, cmd = the command, own = by hand
  browser=/Firefox|FxiOS/.test(ua)?'firefox':/Edg/.test(ua)?'edge':/OPR\//.test(ua)?'opera':navigator.brave?'brave':/Chrome|CriOS/.test(ua)?'chrome':'safari';
 const devmode=b=>`${b==='edge'?'in the menu on the left':'the switch in the top right corner'}`;

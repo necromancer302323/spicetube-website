@@ -1,5 +1,5 @@
 # Adds Spicetube to the browser you already use on Windows, and sets up the Phone Sync helper. No administrator rights needed. Run it again to update.
-#   irm https://spicetube-website.vercel.app/install.ps1 | iex
+#   irm https://spicetube.in/install.ps1 | iex
 # In a browser of your choice (chrome, edge, brave, vivaldi, opera or firefox):  $env:SPICETUBE_BROWSER='edge'; irm … | iex
 # With windows instead of text and a checklist of browsers, for the Download button (Install-Spicetube.cmd): $env:SPICETUBE_GUI=1
 # To remove it: Settings > Apps > Spicetube > Uninstall
@@ -47,7 +47,7 @@
     $version = { if (Test-Path "$folder\manifest.json") { (Get-Content -Raw "$folder\manifest.json" | ConvertFrom-Json).version } }
     $have = & $version; $shared = $false
     if ($have -and (Get-Process SpicetubeConnect -ErrorAction SilentlyContinue)) {
-      $new = try { if ("$((Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 'https://spicetube-website.vercel.app/spicetube.meta.js').Content)" -match '@version\s+([\d.]+)') { $Matches[1] } } catch { }
+      $new = try { if ("$((Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 'https://spicetube.in/spicetube.meta.js').Content)" -match '@version\s+([\d.]+)') { $Matches[1] } } catch { }
       $shared = -not $new -or [version]$have -ge [version]$new
     }
     if ($shared) { Write-Host "Spicetube $have is already on this computer, so there's nothing to download." }
@@ -77,7 +77,7 @@
       if ($last -eq 'firefox' -or (Test-Path "$app\firefox")) { Write-Host 'Spicetube updates itself in Firefox.' }
       else {
         & $step 'https://addons.mozilla.org/firefox/addon/violentmonkey/' '1 of 2. In Firefox, press "Add to Firefox". Violentmonkey is a free add-on that runs scripts on websites.'
-        & $step 'https://spicetube-website.vercel.app/spicetube.user.js' '2 of 2. Press Install on the page that opens.'
+        & $step 'https://spicetube.in/spicetube.user.js' '2 of 2. Press Install on the page that opens.'
         Write-Host "`nDone. A flame button in the bottom left of YouTube Music opens Spicetube."
       }
       Set-Content "$app\firefox" 1 -Encoding ascii

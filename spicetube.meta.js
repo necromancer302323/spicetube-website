@@ -21,6 +21,6 @@
 // @connect      www.youtube.com
 // @connect      127.0.0.1
 // @connect      api.github.com
-// @updateURL    https://spicetube-website.vercel.app/spicetube.meta.js
-// @downloadURL  https://spicetube-website.vercel.app/spicetube.user.js
+// @updateURL    https://spicetube.in/spicetube.meta.js
+// @downloadURL  https://spicetube.in/spicetube.user.js
 // ==/UserScript==

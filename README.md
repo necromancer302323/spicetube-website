@@ -24,4 +24,4 @@ The buttons link to the latest release of [spicetube](https://github.com/necroma
 
 ## Put it online
 
-It's at https://spicetube-website.vercel.app. Vercel publishes every push to `main`.
+It's at https://spicetube.in. Vercel publishes every push to `main`.

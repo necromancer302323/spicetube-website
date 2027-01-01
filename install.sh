@@ -1,9 +1,9 @@
 #!/bin/bash
 # Adds Spicetube to the browser you already use on this Mac, and sets up the Phone Sync helper. No app and no password needed. Run it again to update.
-#   curl -fsSL https://spicetube-website.vercel.app/install.sh | bash
+#   curl -fsSL https://spicetube.in/install.sh | bash
 # In a browser of your choice (chrome, edge, brave, vivaldi, opera, firefox or safari):  … | bash -s safari
 # To update, whichever browser it is in:  … | bash -s update   (the command you installed with does the same)
-# To remove it:  curl -fsSL https://spicetube-website.vercel.app/install.sh | bash -s uninstall
+# To remove it:  curl -fsSL https://spicetube.in/install.sh | bash -s uninstall
 name() { case "$1" in chrome) echo "Google Chrome" ;; edge) echo "Microsoft Edge" ;; brave) echo "Brave Browser" ;; vivaldi) echo Vivaldi ;; opera) echo Opera ;; firefox) echo Firefox ;; safari) echo Safari ;; esac; }
 data() { case "$1" in chrome) echo Google/Chrome ;; edge) echo "Microsoft Edge" ;; brave) echo BraveSoftware/Brave-Browser ;; vivaldi) echo Vivaldi ;; opera) echo com.operasoftware.Opera ;; esac; }
 has() { local N; N=$(name "$1"); [ -n "$N" ] && { [ -d "/Applications/$N.app" ] || [ -d "$HOME/Applications/$N.app" ]; }; }
@@ -69,13 +69,13 @@ Click the flame button in the bottom left of YouTube Music to open it." OK || { 
 scripts() { echo "$HOME/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts"; }
 put() {
   local D K; D=$(scripts)
-  get -sS "${SPICETUBE_SCRIPT:-https://spicetube-website.vercel.app/spicetube.user.js}" -o "$1/s.js" && grep -q "^// @name  *Spicetube" "$1/s.js" || return 1
+  get -sS "${SPICETUBE_SCRIPT:-https://spicetube.in/spicetube.user.js}" -o "$1/s.js" && grep -q "^// @name  *Spicetube" "$1/s.js" || return 1
   for K in $(seq 20); do if [ -d "${D%/scripts}" ]; then break; fi; sleep 1; done
   [ -d "${D%/scripts}" ] && mkdir -p "$D" 2>/dev/null && cp "$1/s.js" "$D/Spicetube.user.js" 2>/dev/null
 }
 # Safari and Firefox run Spicetube as a script, inside a free add-on. They only accept that from the person using them, so this opens each place and waits.
 script() {
-  local N SITE=https://spicetube-website.vercel.app K; N=$(name "$1")
+  local N SITE=https://spicetube.in K; N=$(name "$1")
   # Already there: only the newest files, no steps
   if { [ "$1" = firefox ] && [ "$2" = firefox ]; } || { [ "$1" = safari ] && [ -d /Applications/Userscripts.app ] && [ -f "$(scripts)/Spicetube.user.js" ] && put "$3"; }; then
     [ "$1" = firefox ] && echo "Spicetube updates itself in Firefox." || echo "Spicetube is updated. On YouTube Music, click </> next to the address bar once, then reload the page."
@@ -135,7 +135,7 @@ main() {
   # All browsers share one folder and one phone helper. If another browser already brought the newest ones, there is nothing to download.
   HAVE=$(version "$H/extension")
   if [ -z "$FRESH" ] && [ -n "$HAVE" ] && launchctl print "$ME/app.spicetube.connect" >/dev/null 2>&1; then
-    NEW=$(get -sS -m 20 https://spicetube-website.vercel.app/spicetube.meta.js 2>/dev/null | sed -n 's/.*@version  *//p')
+    NEW=$(get -sS -m 20 https://spicetube.in/spicetube.meta.js 2>/dev/null | sed -n 's/.*@version  *//p')
     [ "$(printf '%s\n' "$NEW" "$HAVE" | sort -V | tail -1)" = "$HAVE" ] && SHARED=1
   fi
   if [ -n "$SHARED" ]; then echo "Spicetube $HAVE is already on this Mac, so there's nothing to download."
@@ -143,7 +143,7 @@ main() {
   echo "Downloading Spicetube…"
   if [ -n "$SPICETUBE_GUI" ]; then ui busy "${HEAD:-$N}" "Downloading Spicetube…" >/dev/null & L=$!; trap "pkill -P $L; rm -rf '$T'" EXIT; fi
   # From the website first: some networks take over a minute to reach GitHub's download servers
-  get --progress-bar "${SPICETUBE_ZIP:-https://spicetube-website.vercel.app/Spicetube-Mac.zip}" -o "$T/s.zip" || get --connect-timeout 90 --speed-time 90 --progress-bar https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip -o "$T/s.zip"
+  get --progress-bar "${SPICETUBE_ZIP:-https://spicetube.in/Spicetube-Mac.zip}" -o "$T/s.zip" || get --connect-timeout 90 --speed-time 90 --progress-bar https://github.com/necromancer302323/spicetube/releases/latest/download/Spicetube-Mac.zip -o "$T/s.zip"
   ditto -x -k "$T/s.zip" "$T/new"
   [ -f "$T/new/extension/manifest.json" ] || { echo "The download is incomplete. Try again."; exit 1; }
   mkdir -p "$H" "$HOME/Library/LaunchAgents"
