@@ -19,10 +19,11 @@ function run([kind, head, text, ok, no, ...items]) {
   const add = (v, gap) => { stack.addArrangedSubview(v); if (gap !== undefined) stack.setCustomSpacingAfterView(gap, v); return v; };
   const label = (s, size, bold, grey) => { const l = $.NSTextField.wrappingLabelWithString(s); l.setSelectable(false); l.setFont(bold ? $.NSFont.boldSystemFontOfSize(size) : $.NSFont.systemFontOfSize(size)); if (grey) l.setTextColor($.NSColor.secondaryLabelColor); l.setPreferredMaxLayoutWidth(380); l.widthAnchor.constraintEqualToConstant(380).setActive(true); return l; };
   add(label(head, 17, true)); if (text) add(label(text, 14), 16);
-  const boxes = items.map((x) => { const [code, name, note, on] = x.split("|"), b = $.NSButton.checkboxWithTitleTargetAction(name, null, null); b.setFont($.NSFont.systemFontOfSize(14)); b.setState(on ? 1 : 0); add(b, 1); add(label("      " + note, 12, false, true), 10); return [code, b]; });
+  ObjC.registerSubclass({ name: "SpicetubeButtons", methods: { "tick:": { types: ["void", ["id"]], implementation: () => {} }, "ok:": { types: ["void", ["id"]], implementation: () => app.stopModalWithCode(1) }, "no:": { types: ["void", ["id"]], implementation: () => app.stopModalWithCode(3) } } }); // a box without an action crashes the window when clicked
+  const target = $.SpicetubeButtons.alloc.init;
+  const boxes = items.map((x) => { const [code, name, note, on] = x.split("|"), b = $.NSButton.checkboxWithTitleTargetAction(name, target, "tick:"); b.setFont($.NSFont.systemFontOfSize(14)); b.setState(on ? 1 : 0); add(b, 1); add(label("      " + note, 12, false, true), 10); return [code, b]; });
   if (kind === "busy") { const p = $.NSProgressIndicator.alloc.init; p.setStyle(0); p.setIndeterminate(true); p.widthAnchor.constraintEqualToConstant(380).setActive(true); p.startAnimation(null); add(p); }
-  ObjC.registerSubclass({ name: "SpicetubeButtons", methods: { "ok:": { types: ["void", ["id"]], implementation: () => app.stopModalWithCode(1) }, "no:": { types: ["void", ["id"]], implementation: () => app.stopModalWithCode(3) } } });
-  const target = $.SpicetubeButtons.alloc.init, button = (t, act, key) => { const b = $.NSButton.buttonWithTitleTargetAction(t, target, act); b.setControlSize(3); b.setKeyEquivalent(key); return b; };
+  const button = (t, act, key) => { const b = $.NSButton.buttonWithTitleTargetAction(t, target, act); b.setControlSize(3); b.setKeyEquivalent(key); return b; };
   const row = $.NSStackView.alloc.init; row.setSpacing(10); if (no) row.addArrangedSubview(button(no, "no:", "\u001b")); if (ok) row.addArrangedSubview(button(ok, "ok:", "\r")); if (ok || no) add(row);
   const win = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer($.NSMakeRect(0, 0, 424, 100), 1, 2, false); win.setTitle("Install Spicetube"); win.setContentView(stack); win.setContentSize(stack.fittingSize);
   win.setLevel(3); win.setCollectionBehavior(257); // on top, also of a full-screen browser
