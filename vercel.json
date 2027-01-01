@@ -1,1 +1,2 @@
-{ "headers": [{ "source": "/install.ps1", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }] }
+{ "redirects": [{ "source": "/lander", "destination": "/", "permanent": false }],
+  "headers": [{ "source": "/install.ps1", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }] }
