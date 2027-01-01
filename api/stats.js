@@ -14,7 +14,7 @@ async function downloads(since,until){
   const jwt=b64({alg:'RS256',typ:'JWT'})+'.'+b64({iss:key.client_email,scope:'https://www.googleapis.com/auth/analytics.readonly',aud,iat:now,exp:now+600});
   const {access_token}=await get(aud,{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:jwt+'.'+createSign('RSA-SHA256').update(jwt).sign(key.private_key,'base64url')})});
   const ask=(what,body)=>get(`https://analyticsdata.googleapis.com/v1beta/properties/${process.env.GA_PROPERTY}:${what}`,{method:'POST',headers:{authorization:'Bearer '+access_token},body:JSON.stringify({...body,dimensionFilter:{filter:{fieldName:'eventName',stringFilter:{value:'install_click'}}}})});
-  const [r,live]=await Promise.all([ask('runReport',{dateRanges:[{startDate:since,endDate:until}],dimensions:[{name:'date'}],metrics:[{name:'totalUsers'}]}),ask('runRealtimeReport',{metrics:[{name:'activeUsers'}]})]);
+  const [r,live]=await Promise.all([ask('runReport',{dateRanges:[{startDate:since,endDate:until}],dimensions:[{name:'date'}],metrics:[{name:'totalUsers'}]}),ask('runRealtimeReport',{metrics:[{name:'eventCount'}]})]);
   return {days:Object.fromEntries((r.rows||[]).map(x=>[x.dimensionValues[0].value.replace(/(....)(..)(..)/,'$1-$2-$3'),+x.metricValues[0].value])),live:+(live.rows?.[0]?.metricValues[0].value||0)};
 }
 
@@ -22,7 +22,7 @@ const nice=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short
 function card(title,got,dates){
   if(!got)return `<section><h2>${title}</h2><p>Couldn’t load this right now. It tries again every minute.</p></section>`;
   const n=dates.map(d=>got.days[d]||0),max=Math.max(...n,1),sum=n.reduce((a,b)=>a+b);
-  return `<section><h2>${title}</h2><b>${sum.toLocaleString('en')}</b><p>${n.at(-1)} today${got.live===undefined?'':`, ${got.live} in the last 30 minutes`}</p>
+  return `<section><h2>${title}</h2><b>${sum.toLocaleString('en')}</b><p>${n.at(-1)} today${got.live===undefined?'':`, pressed ${got.live} time${got.live===1?'':'s'} in the last 30 minutes`}</p>
 <div class="chart" role="img" aria-label="${title} each day: ${dates.map((d,i)=>nice(d)+' '+n[i]).join(', ')}">${n.map((v,i)=>`<i tabindex="0" data-tip="${nice(dates[i])}: ${v}"><u style="height:${v?Math.max(v/max*100,3):0}%"></u></i>`).join('')}</div>
 <div class="ends"><span>${nice(dates[0])}</span><span>Today</span></div></section>`;
 }
