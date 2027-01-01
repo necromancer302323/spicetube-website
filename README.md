@@ -3,6 +3,7 @@
 A plain static site. No build step and nothing to install.
 
 - `index.html`: everything: text, look, and the lists of extensions (`exts`) and themes (`looks`)
+- `guides.mjs`: the guide pages people find through search (`phone-sync/` and so on), `sitemap.xml` and the guide links at the bottom of the first page. Change the text there and run `node guides.mjs`. `guides.css` is their look, `social.jpg` the picture shown when the site is shared
 - `themes/`: screenshots of YouTube Music with each theme: `name.webp` (large) and `name-960.webp` (for the cards)
 - `privacy.html`: the privacy policy
 - `Spicetube-Mac.zip`: what `install.sh` downloads. Copy it here from `site/` for every release
