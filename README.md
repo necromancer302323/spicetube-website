@@ -10,6 +10,8 @@ A plain static site. No build step and nothing to install.
 - `Install-Spicetube.zip` (Mac) and `Install-Spicetube.cmd` (Windows): the Download button. They fetch `install.sh` and `install.ps1`, which show a checklist of browsers and also work as a command. Copy the zip from `site/` and the rest from `install/`
 - `spicetube.user.js`, `spicetube.meta.js`: Spicetube for Firefox and Safari, built by `install/userscript.mjs` in the spicetube repo
 - `favicon.svg`: the tab icon
+- `count.js`: counts visits (Vercel) and presses of the download button (Google Analytics)
+- `api/stats.js`: the private page with those numbers, at `/stats`. Its password and keys are in the Vercel project settings, never here
 
 ## Run it
 

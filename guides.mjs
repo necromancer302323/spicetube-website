@@ -127,6 +127,7 @@ for (const p of pages) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="/guides.css">
+<script defer src="/count.js"></script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': data }).replaceAll('<', '\\u003c')}</script>
 </head>
 <body>
