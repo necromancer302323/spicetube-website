@@ -241,8 +241,8 @@ body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts h1
 #get h1+p{color:var(--soft);margin:8px 0 26px;font-size:18px}
 .two{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:22px;align-items:start}
 .two:not(:has(.video)){grid-template-columns:minmax(0,620px)}.video{width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;position:relative;background:var(--app);color:#fff;box-shadow:0 0 0 7px #ffffff80}
-.video video{width:100%;height:100%;object-fit:cover;display:block}
-.video svg{position:absolute;inset:0;width:100%;height:100%}.video p{position:absolute;left:20px;bottom:16px;font-weight:600}
+.video video{width:100%;height:100%;object-fit:contain;display:block}
+.video button{position:absolute;inset:0;width:100%;display:grid;place-items:center}.video button svg{box-sizing:content-box;width:clamp(34px,4vw,48px);height:clamp(34px,4vw,48px);padding:clamp(9px,1.5vw,20px);border-radius:50%;background:var(--hot);transition:transform .2s var(--ease)}.video button:hover svg{transform:scale(1.08)}
 .box{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:15px}
 .for{margin:0;font-size:24px;line-height:1.2}.swap{align-self:flex-start;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit}.box [hidden]{display:none}.wrong summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px}.wrong label{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:600}.wrong select{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #0002;border-radius:13px;background:#fff;color:var(--ink);font:inherit}
 .cmd{background:var(--app);color:#fff;border-radius:13px;padding:13px 15px;font-size:15px}
@@ -385,7 +385,7 @@ ol.st{margin:0;padding-left:21px;display:grid;gap:7px}.st li::marker{color:var(-
 <main id="get" hidden><section class="faq"><div class="wrap">
   <h1 tabindex="-1">Download Spicetube</h1><p>Works with Chrome, Edge, Brave, Vivaldi, Opera and Firefox on Mac and Windows, and with Safari on Mac.</p>
   <div class="two">
-    <!-- Install video: put <div class="video"><video src="install.mp4" poster="poster.jpg" controls playsinline></video></div> here -->
+    <div class="video"><video id="clip" src="install.mp4" poster="install.jpg" width="2560" height="1440" preload="metadata" playsinline aria-label="How to install Spicetube on a Mac, in Chrome and Safari"></video><button id="play" aria-label="Play the install video"><svg class="i" aria-hidden="true"><use href="#s-play"/></svg></button></div>
     <div class="box">
       <h2 id="for" class="for" aria-live="polite"></h2>
       <div class="cmd" id="cmd"><code id="code"></code></div>
@@ -496,6 +496,7 @@ history.scrollRestoration='manual';
 
 const pages=['site','looks','exts','get'];
 function go(to,back){
+  $('clip').pause();
   const pg=pages.includes(to)?to:'site',same=!$(pg).hidden,st=history.state;
   // each page remembers how far down you were, so going back lands on the same spot
   if(!back)try{if(same)history.replaceState({...st,to},'');else if(st?.look)history.replaceState({to,from:1},'');else{history.replaceState({...st,y:scrollY},'');history.pushState({to,from:1},'')}}catch{}
@@ -884,6 +885,7 @@ $('browser').onchange=e=>{browser=e.target.value;way()};$('os').onchange=e=>{os=
 document.querySelector('.wrong').hidden=phone;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'));$('copy').textContent=document.execCommand('copy')?'Copied':'Selected, now copy it'}};
 way();
+$('play').onclick=()=>{$('play').hidden=true;$('clip').controls=true;$('clip').play();$('clip').focus()};
 {const to={'#install':'get','#update':'get','#phone':'get','#themes':'looks','#extensions':'exts'}[location.hash];if(to)go(to,true)}
 }
 </script>
