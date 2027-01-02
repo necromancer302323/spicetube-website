@@ -42,7 +42,7 @@ const pages = [
     desc: 'Show lyrics that follow the song line by line in YouTube Music on Mac or Windows. Click a line to jump to it. Free browser extension.',
     answer: 'The <b>Synced Lyrics</b> extension in Spicetube shows lyrics that move with the song in YouTube Music on your computer. The line being sung lights up, and clicking any line jumps the song there. It works on its own page, in a small panel and in full screen.',
     clip: 'synced-lyrics', alt: 'Lyrics following a song line by line in YouTube Music', steps: [...install, fromMarket('Synced Lyrics'), 'Play a song and click the lyrics button in the player bar.'],
-    qs: [['How can I see lyrics in full screen?', 'Install Full App Display too. It fills the window with the cover and controls, and shows the lyrics next to them.'],
+    qs: [['How can I see lyrics in full screen?', 'Install Full App Display too. It fills the screen with the cover and controls, and shows the lyrics next to them.'],
       ['Can I use it for karaoke?', 'You can sing along, because each line lights up in time. It doesn’t remove the singer’s voice.'],
       ['Where do the lyrics come from?', 'It looks in LRCLIB, KuGou and YouTube Music itself. KuGou isn’t available in Safari. You can change the settings by right-clicking the lyrics button.'],
       ['Why does a song have no synced lyrics?', 'Nobody has added timed lyrics for it yet. That’s more common with new or less known songs.'], ['Can I see lyrics while using other apps?', 'Yes. The <a href="/mini-player">Mini Player</a> is a small window with the cover, lyrics and controls. In Chrome, Edge and similar browsers it stays on top of your other apps.'], free] },
