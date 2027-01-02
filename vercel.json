@@ -1,4 +1,4 @@
 { "rewrites": [{ "source": "/stats", "destination": "/api/stats" }],
   "redirects": [{ "source": "/lander", "destination": "/", "permanent": false }],
-  "headers": [{ "source": "/(themes|extensions)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }] },
+  "headers": [{ "source": "/(themes|extensions)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
     { "source": "/install.ps1", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }] }
