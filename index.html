@@ -211,8 +211,8 @@ body:has(:is(#exts,#looks):not([hidden])){--glow:46vw 34svh at 96% 6svh}#exts h1
 .shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;background:#ffe4e0}
 .see{display:block;width:100%;border-radius:12px;overflow:hidden;cursor:zoom-in}.see img{transition:transform .5s cubic-bezier(.2,.6,.2,1)}.see:hover img{transform:scale(1.04)}
 /* the loader: waits a moment first, so a picture that's already here never flashes it */
-.see,.big{position:relative}.see:not(.in)::after,.big.now:not(.in)::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:4px solid #fff9;border-top-color:var(--rose);pointer-events:none;animation:spin .8s linear infinite,in .2s .25s backwards}
-.big.now:not(.in)::after{width:52px;height:52px;margin:-64px -26px 0}.xt .big.now:not(.in)::after{margin-top:-86px}
+.see,.big{position:relative}.see:not(.ready)::after,.big.now:not(.ready)::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:4px solid #fff9;border-top-color:var(--rose);pointer-events:none;animation:spin .8s linear infinite,in .2s .25s backwards}
+.big.now:not(.ready)::after{width:52px;height:52px;margin:-64px -26px 0}.xt .big.now:not(.ready)::after{margin-top:-86px}
 .shot>div{display:flex;align-items:center;gap:10px;padding:8px 4px 2px 8px}.shot h2{font-size:17px;font-weight:700;letter-spacing:0;margin-right:auto}.shot small{display:block;font:14px "Instrument Sans",sans-serif;color:var(--soft)}
 .shot .btn{min-height:44px;padding:0 18px;border-radius:22px}.none,.tiny{color:var(--soft)}.tiny{font-size:14px;margin-bottom:20px}
 /* large view */
@@ -716,7 +716,7 @@ function shots(){
   $('shots').innerHTML=l.map(([f,,,n,,by,repo],i)=>`<article class="shot"><button class="see" data-see="${i}" aria-label="See ${n} larger"><img src="themes/${f}-960.webp" width="1600" height="1000" loading="lazy" decoding="async" alt=""></button><div><h2>${n}${by?`<small>by <a href="https://github.com/${repo}">${by}</a></small>`:''}</h2><button class="btn" data-go="get" aria-label="Get ${n}">Get it</button></div></article>`).join('')||'<p class="none">No theme matches. Try another word.</p>';
 }
 // a picture or clip that has arrived (or failed) loses its loader; a clip that runs dry gets it back
-const here=(el,box,on,off=[])=>{on.forEach(t=>el.addEventListener(t,e=>e.target.closest(box)?.classList.add('in'),true));off.forEach(t=>el.addEventListener(t,e=>e.target.closest(box)?.classList.remove('in'),true))};
+const here=(el,box,on,off=[])=>{on.forEach(t=>el.addEventListener(t,e=>e.target.closest(box)?.classList.add('ready'),true));off.forEach(t=>el.addEventListener(t,e=>e.target.closest(box)?.classList.remove('ready'),true))};
 here($('shots'),'.see',['load','error']);here($('reel'),'.big',['load','error','canplay','playing'],['waiting']);
 $('tcats').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.kind;shots()}};$('tfind').oninput=shots;shots();
 
@@ -736,7 +736,7 @@ const roll=i=>{
   for(const a of reel.children)a.firstElementChild.pause();
   const v=clip(i,true);[1,-1,2,-2].forEach(k=>clip(i+k));v.onplaying=()=>{clip(i+1,true);clip(i-1,true)};
   if(calm){v.controls=true;return}
-  v.currentTime=0;v.play().catch(e=>{if(e.name==='NotAllowedError'){v.controls=true;v.parentElement.classList.add('in')}}); // a phone saving battery wants a tap first
+  v.currentTime=0;v.play().catch(e=>{if(e.name==='NotAllowedError'){v.controls=true;v.parentElement.classList.add('ready')}}); // a phone saving battery wants a tap first
 };
 const place=()=>{
   busy=0;if(!V.open)return;
@@ -779,7 +779,8 @@ async function unsee(){
 V.addEventListener('close',()=>{document.documentElement.style.overflow='';card(cur)?.closest('button').focus({preventScroll:true});reel.innerHTML=''});
 const leave=()=>{if(history.state?.look)history.back();else unsee()};
 V.addEventListener('cancel',e=>{e.preventDefault();leave()});$('shut').onclick=leave;
-$('shots').onpointerover=e=>{const b=e.target.closest('.see');if(b&&sharp){queue=[items[b.dataset.see][0]];fetchNext()}}; // pointing at a card fetches its large picture
+addEventListener('keydown',e=>{if(e.key==='Escape'&&V.open&&!document.fullscreenElement){e.preventDefault();if(!e.repeat)leave()}},true); // caught here, or a full-screen window takes Escape for itself
+$('shots').onpointerover=e=>{const b=e.target.closest('.see');if(b&&sharp){queue=[now[b.dataset.see][0]];fetchNext()}}; // pointing at a card fetches its large picture
 $('shots').onclick=e=>{const b=e.target.closest('.see');if(b)see(+b.dataset.see)};
 /* one flick or one notch of the wheel moves one theme; the slowing-down tail of a trackpad flick doesn't count */
 let aim=0,acc=0,then=0,stepped=0,was=0;
