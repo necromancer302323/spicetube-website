@@ -22,7 +22,7 @@ const nice=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short
 function card(title,got,dates){
   if(!got)return `<section><h2>${title}</h2><p>Couldn’t load this right now. It tries again every minute.</p></section>`;
   const n=dates.map(d=>got.days[d]||0),max=Math.max(...n,1),sum=n.reduce((a,b)=>a+b);
-  return `<section><h2>${title}</h2><b>${sum.toLocaleString('en')}</b><p>${n.at(-1)} today${got.live===undefined?'':`, pressed ${got.live} time${got.live===1?'':'s'} in the last 30 minutes`}</p>
+  return `<section><h2>${title}</h2><b>${sum.toLocaleString('en')}</b>${got.live===undefined?`<p>${n.at(-1)} today</p>`:`<p>Live: pressed ${got.live} time${got.live===1?'':'s'} in the last 30 minutes</p><p>Google adds new presses to the total and chart a day or two later</p>`}
 <div class="chart" role="img" aria-label="${title} each day: ${dates.map((d,i)=>nice(d)+' '+n[i]).join(', ')}">${n.map((v,i)=>`<i tabindex="0" data-tip="${nice(dates[i])}: ${v}"><u style="height:${v?Math.max(v/max*100,3):0}%"></u></i>`).join('')}</div>
 <div class="ends"><span>${nice(dates[0])}</span><span>Today</span></div></section>`;
 }
@@ -38,8 +38,8 @@ module.exports=async(req,res)=>{
   res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Spicetube numbers</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60"><link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap">
 <style>*{box-sizing:border-box}body{margin:0 auto;max-width:1000px;min-height:100svh;padding:32px 20px;display:grid;align-content:center;gap:20px;background:#fff1ee;color:#160706;font:400 16px/1.4 "Instrument Sans",system-ui,sans-serif}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}section{background:#fff;border-radius:24px;padding:28px}h1,h2,p{margin:0}h1{font:800 26px Gabarito,sans-serif}h1+p,section p,.ends{color:#5e4340}h2{font-size:16px;font-weight:600}b{display:block;font:800 72px/1.1 Gabarito,sans-serif}
-.chart{display:flex;height:180px;margin-top:28px;border-bottom:1px solid #efc8c2}.chart i{flex:1;display:flex;align-items:end;padding:0 1px;position:relative;outline:0}u{width:100%;background:#e00000;border-radius:4px 4px 0 0}i:is(:hover,:focus-visible){background:#fff1ee}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}section{display:flex;flex-direction:column;background:#fff;border-radius:24px;padding:28px}h1,h2,p{margin:0}h1{font:800 26px Gabarito,sans-serif}h1+p,section p,.ends{color:#5e4340}section p:last-of-type{margin-bottom:44px}h2{font-size:16px;font-weight:600}b{display:block;font:800 72px/1.1 Gabarito,sans-serif}
+.chart{display:flex;height:180px;margin-top:auto;border-bottom:1px solid #efc8c2}.chart i{flex:1;display:flex;align-items:end;padding:0 1px;position:relative;outline:0}u{width:100%;background:#e00000;border-radius:4px 4px 0 0}i:is(:hover,:focus-visible){background:#fff1ee}
 i:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;translate:-50%;padding:4px 10px;border-radius:8px;background:#160706;color:#fff;font:600 14px "Instrument Sans",sans-serif;white-space:nowrap}i:nth-child(-n+4)::after{left:0!important;translate:0!important}i:nth-last-child(-n+4)::after{left:auto!important;right:0;translate:0!important}
 .ends{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}</style>
 <header><h1>Spicetube</h1><p>Last ${DAYS} days</p></header><main>${card('People who visited',v,dates)}${card('People who pressed Download',d,dates)}</main></html>`);
